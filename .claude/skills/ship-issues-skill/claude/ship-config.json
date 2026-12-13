@@ -1,0 +1,12 @@
+{
+  "baseBranch": "main",
+  "maxParallel": 3,
+  "testCommand": "pnpm build",
+  "lintCommand": "pnpm lint",
+  "commitPrefix": "feat",
+  "readyStatuses": [
+    "Todo",
+    "Ready",
+    "Backlog"
+  ]
+}

@@ -1,0 +1,12 @@
+# Generado
+packages/api-types/src/
+apps/backend/openapi.json
+apps/backend/prisma/migrations/
+pnpm-lock.yaml
+dist/
+.turbo/
+
+# Skills de terceros: se actualizan desde su origen, no se reformatean
+.claude/skills/
+.agents/skills/
+skills-lock.json

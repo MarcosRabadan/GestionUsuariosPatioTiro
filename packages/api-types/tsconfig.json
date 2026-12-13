@@ -1,0 +1,4 @@
+{
+  "extends": "@patio-tiro/typescript-config/react.json",
+  "include": ["index.ts", "src"]
+}
