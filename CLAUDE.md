@@ -2,7 +2,8 @@
 
 Instrucciones para Claude Code en este repositorio. Rellena los huecos marcados con `<…>`.
 
-<Una frase sobre qué es el producto y quién lo usa.>
+Gestión de los usuarios de un patio de tiro. El dominio está por definir:
+se especifica con `/grilling` y `/to-spec` antes de implementarlo.
 
 ## Requisitos locales
 
