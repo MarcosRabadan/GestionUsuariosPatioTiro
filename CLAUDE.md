@@ -70,7 +70,7 @@ La única entidad es `User` (roles `User` y `Admin`).
 
 ### Issue tracker
 
-GitHub Issues (`<owner>/<repo>`) mediante `gh`. Ver `docs/agents/issue-tracker.md`.
+GitHub Issues (`MarcosRabadan/GestionUsuariosPatioTiro`) mediante `gh`. Ver `docs/agents/issue-tracker.md`.
 
 ### Etiquetas de triage
 
