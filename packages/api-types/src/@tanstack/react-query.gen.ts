@@ -3,36 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { authLogin, authRegister, healthCheck, type Options, usersFindAll, usersFindOne, usersMe, usersRemove, usersUpdate } from '../sdk.gen';
-import type { AuthLoginData, AuthLoginResponse, AuthRegisterData, AuthRegisterResponse, HealthCheckData, HealthCheckResponse, UsersFindAllData, UsersFindAllResponse, UsersFindOneData, UsersFindOneResponse, UsersMeData, UsersMeResponse, UsersRemoveData, UsersRemoveResponse, UsersUpdateData, UsersUpdateResponse } from '../types.gen';
-
-export const authRegisterMutation = (options?: Partial<Options<AuthRegisterData>>): UseMutationOptions<AuthRegisterResponse, DefaultError, Options<AuthRegisterData>> => {
-    const mutationOptions: UseMutationOptions<AuthRegisterResponse, DefaultError, Options<AuthRegisterData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await authRegister({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const authLoginMutation = (options?: Partial<Options<AuthLoginData>>): UseMutationOptions<AuthLoginResponse, DefaultError, Options<AuthLoginData>> => {
-    const mutationOptions: UseMutationOptions<AuthLoginResponse, DefaultError, Options<AuthLoginData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await authLogin({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
+import { actividadesAnio, actividadesEliminar, actividadesEstado, actividadesListar, actividadesPendientesXlsx, agentesBorradosBorrar, agentesBorradosListar, agentesBorradosRecuperar, agentesEditarDatos, agentesFicha, agentesManualesCrear, agentesManualesEmpleos, agentesManualesOpciones, agentesVolverAlExcel, bajasBorrar, bajasCrear, bajasListar, bajasModificar, equivalenciasBorrar, equivalenciasBorrarRevisado, equivalenciasListar, equivalenciasListarRevisados, excelCompletoDescargar, healthCheck, importacionesCancelar, importacionesConfirmar, importacionesSubir, importacionesUltima, type Options, sesionesAnadir, sesionesEliminar, sesionesModificar, sesionesRecuperar, sinSesionesListar, unidadesCorregir, unidadesListar, unidadesVolverAlExcel } from '../sdk.gen';
+import type { ActividadesAnioData, ActividadesAnioResponse, ActividadesEliminarData, ActividadesEliminarResponse, ActividadesEstadoData, ActividadesEstadoResponse, ActividadesListarData, ActividadesListarResponse, ActividadesPendientesXlsxData, ActividadesPendientesXlsxResponse, AgentesBorradosBorrarData, AgentesBorradosBorrarResponse, AgentesBorradosListarData, AgentesBorradosListarResponse, AgentesBorradosRecuperarData, AgentesBorradosRecuperarResponse, AgentesEditarDatosData, AgentesEditarDatosResponse, AgentesFichaData, AgentesFichaResponse, AgentesManualesCrearData, AgentesManualesCrearError, AgentesManualesCrearResponse, AgentesManualesEmpleosData, AgentesManualesEmpleosResponse, AgentesManualesOpcionesData, AgentesManualesOpcionesResponse, AgentesVolverAlExcelData, AgentesVolverAlExcelResponse, BajasBorrarData, BajasBorrarResponse, BajasCrearData, BajasCrearResponse, BajasListarData, BajasListarResponse, BajasModificarData, BajasModificarResponse, EquivalenciasBorrarData, EquivalenciasBorrarResponse, EquivalenciasBorrarRevisadoData, EquivalenciasBorrarRevisadoResponse, EquivalenciasListarData, EquivalenciasListarResponse, EquivalenciasListarRevisadosData, EquivalenciasListarRevisadosResponse, ExcelCompletoDescargarData, ExcelCompletoDescargarResponse, HealthCheckData, HealthCheckResponse, ImportacionesCancelarData, ImportacionesCancelarResponse, ImportacionesConfirmarData, ImportacionesConfirmarResponse, ImportacionesSubirData, ImportacionesSubirResponse, ImportacionesUltimaData, ImportacionesUltimaResponse, SesionesAnadirData, SesionesAnadirResponse, SesionesEliminarData, SesionesEliminarResponse, SesionesModificarData, SesionesModificarResponse, SesionesRecuperarData, SesionesRecuperarResponse, SinSesionesListarData, SinSesionesListarResponse, UnidadesCorregirData, UnidadesCorregirResponse, UnidadesListarData, UnidadesListarResponse, UnidadesVolverAlExcelData, UnidadesVolverAlExcelResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -82,40 +54,10 @@ export const healthCheckOptions = (options?: Options<HealthCheckData>) => queryO
     queryKey: healthCheckQueryKey(options)
 });
 
-export const usersMeQueryKey = (options?: Options<UsersMeData>) => createQueryKey('usersMe', options);
-
-export const usersMeOptions = (options?: Options<UsersMeData>) => queryOptions<UsersMeResponse, DefaultError, UsersMeResponse, ReturnType<typeof usersMeQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await usersMe({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: usersMeQueryKey(options)
-});
-
-export const usersFindAllQueryKey = (options?: Options<UsersFindAllData>) => createQueryKey('usersFindAll', options);
-
-export const usersFindAllOptions = (options?: Options<UsersFindAllData>) => queryOptions<UsersFindAllResponse, DefaultError, UsersFindAllResponse, ReturnType<typeof usersFindAllQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await usersFindAll({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: usersFindAllQueryKey(options)
-});
-
-export const usersRemoveMutation = (options?: Partial<Options<UsersRemoveData>>): UseMutationOptions<UsersRemoveResponse, DefaultError, Options<UsersRemoveData>> => {
-    const mutationOptions: UseMutationOptions<UsersRemoveResponse, DefaultError, Options<UsersRemoveData>> = {
+export const importacionesSubirMutation = (options?: Partial<Options<ImportacionesSubirData>>): UseMutationOptions<ImportacionesSubirResponse, DefaultError, Options<ImportacionesSubirData>> => {
+    const mutationOptions: UseMutationOptions<ImportacionesSubirResponse, DefaultError, Options<ImportacionesSubirData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await usersRemove({
+            const { data } = await importacionesSubir({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -126,25 +68,10 @@ export const usersRemoveMutation = (options?: Partial<Options<UsersRemoveData>>)
     return mutationOptions;
 };
 
-export const usersFindOneQueryKey = (options: Options<UsersFindOneData>) => createQueryKey('usersFindOne', options);
-
-export const usersFindOneOptions = (options: Options<UsersFindOneData>) => queryOptions<UsersFindOneResponse, DefaultError, UsersFindOneResponse, ReturnType<typeof usersFindOneQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await usersFindOne({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: usersFindOneQueryKey(options)
-});
-
-export const usersUpdateMutation = (options?: Partial<Options<UsersUpdateData>>): UseMutationOptions<UsersUpdateResponse, DefaultError, Options<UsersUpdateData>> => {
-    const mutationOptions: UseMutationOptions<UsersUpdateResponse, DefaultError, Options<UsersUpdateData>> = {
+export const importacionesConfirmarMutation = (options?: Partial<Options<ImportacionesConfirmarData>>): UseMutationOptions<ImportacionesConfirmarResponse, DefaultError, Options<ImportacionesConfirmarData>> => {
+    const mutationOptions: UseMutationOptions<ImportacionesConfirmarResponse, DefaultError, Options<ImportacionesConfirmarData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await usersUpdate({
+            const { data } = await importacionesConfirmar({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -154,3 +81,480 @@ export const usersUpdateMutation = (options?: Partial<Options<UsersUpdateData>>)
     };
     return mutationOptions;
 };
+
+export const importacionesCancelarMutation = (options?: Partial<Options<ImportacionesCancelarData>>): UseMutationOptions<ImportacionesCancelarResponse, DefaultError, Options<ImportacionesCancelarData>> => {
+    const mutationOptions: UseMutationOptions<ImportacionesCancelarResponse, DefaultError, Options<ImportacionesCancelarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await importacionesCancelar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const importacionesUltimaQueryKey = (options?: Options<ImportacionesUltimaData>) => createQueryKey('importacionesUltima', options);
+
+export const importacionesUltimaOptions = (options?: Options<ImportacionesUltimaData>) => queryOptions<ImportacionesUltimaResponse, DefaultError, ImportacionesUltimaResponse, ReturnType<typeof importacionesUltimaQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await importacionesUltima({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: importacionesUltimaQueryKey(options)
+});
+
+export const actividadesListarQueryKey = (options?: Options<ActividadesListarData>) => createQueryKey('actividadesListar', options);
+
+export const actividadesListarOptions = (options?: Options<ActividadesListarData>) => queryOptions<ActividadesListarResponse, DefaultError, ActividadesListarResponse, ReturnType<typeof actividadesListarQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await actividadesListar({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: actividadesListarQueryKey(options)
+});
+
+export const actividadesEstadoQueryKey = (options: Options<ActividadesEstadoData>) => createQueryKey('actividadesEstado', options);
+
+export const actividadesEstadoOptions = (options: Options<ActividadesEstadoData>) => queryOptions<ActividadesEstadoResponse, DefaultError, ActividadesEstadoResponse, ReturnType<typeof actividadesEstadoQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await actividadesEstado({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: actividadesEstadoQueryKey(options)
+});
+
+export const actividadesEliminarMutation = (options?: Partial<Options<ActividadesEliminarData>>): UseMutationOptions<ActividadesEliminarResponse, DefaultError, Options<ActividadesEliminarData>> => {
+    const mutationOptions: UseMutationOptions<ActividadesEliminarResponse, DefaultError, Options<ActividadesEliminarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await actividadesEliminar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const actividadesAnioQueryKey = (options: Options<ActividadesAnioData>) => createQueryKey('actividadesAnio', options);
+
+export const actividadesAnioOptions = (options: Options<ActividadesAnioData>) => queryOptions<ActividadesAnioResponse, DefaultError, ActividadesAnioResponse, ReturnType<typeof actividadesAnioQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await actividadesAnio({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: actividadesAnioQueryKey(options)
+});
+
+export const actividadesPendientesXlsxQueryKey = (options: Options<ActividadesPendientesXlsxData>) => createQueryKey('actividadesPendientesXlsx', options);
+
+export const actividadesPendientesXlsxOptions = (options: Options<ActividadesPendientesXlsxData>) => queryOptions<ActividadesPendientesXlsxResponse, DefaultError, ActividadesPendientesXlsxResponse, ReturnType<typeof actividadesPendientesXlsxQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await actividadesPendientesXlsx({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: actividadesPendientesXlsxQueryKey(options)
+});
+
+export const agentesBorradosBorrarMutation = (options?: Partial<Options<AgentesBorradosBorrarData>>): UseMutationOptions<AgentesBorradosBorrarResponse, DefaultError, Options<AgentesBorradosBorrarData>> => {
+    const mutationOptions: UseMutationOptions<AgentesBorradosBorrarResponse, DefaultError, Options<AgentesBorradosBorrarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await agentesBorradosBorrar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const agentesFichaQueryKey = (options: Options<AgentesFichaData>) => createQueryKey('agentesFicha', options);
+
+export const agentesFichaOptions = (options: Options<AgentesFichaData>) => queryOptions<AgentesFichaResponse, DefaultError, AgentesFichaResponse, ReturnType<typeof agentesFichaQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await agentesFicha({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: agentesFichaQueryKey(options)
+});
+
+export const agentesEditarDatosMutation = (options?: Partial<Options<AgentesEditarDatosData>>): UseMutationOptions<AgentesEditarDatosResponse, DefaultError, Options<AgentesEditarDatosData>> => {
+    const mutationOptions: UseMutationOptions<AgentesEditarDatosResponse, DefaultError, Options<AgentesEditarDatosData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await agentesEditarDatos({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const agentesVolverAlExcelMutation = (options?: Partial<Options<AgentesVolverAlExcelData>>): UseMutationOptions<AgentesVolverAlExcelResponse, DefaultError, Options<AgentesVolverAlExcelData>> => {
+    const mutationOptions: UseMutationOptions<AgentesVolverAlExcelResponse, DefaultError, Options<AgentesVolverAlExcelData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await agentesVolverAlExcel({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const agentesManualesEmpleosQueryKey = (options?: Options<AgentesManualesEmpleosData>) => createQueryKey('agentesManualesEmpleos', options);
+
+export const agentesManualesEmpleosOptions = (options?: Options<AgentesManualesEmpleosData>) => queryOptions<AgentesManualesEmpleosResponse, DefaultError, AgentesManualesEmpleosResponse, ReturnType<typeof agentesManualesEmpleosQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await agentesManualesEmpleos({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: agentesManualesEmpleosQueryKey(options)
+});
+
+export const agentesManualesOpcionesQueryKey = (options?: Options<AgentesManualesOpcionesData>) => createQueryKey('agentesManualesOpciones', options);
+
+export const agentesManualesOpcionesOptions = (options?: Options<AgentesManualesOpcionesData>) => queryOptions<AgentesManualesOpcionesResponse, DefaultError, AgentesManualesOpcionesResponse, ReturnType<typeof agentesManualesOpcionesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await agentesManualesOpciones({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: agentesManualesOpcionesQueryKey(options)
+});
+
+export const agentesManualesCrearMutation = (options?: Partial<Options<AgentesManualesCrearData>>): UseMutationOptions<AgentesManualesCrearResponse, AgentesManualesCrearError, Options<AgentesManualesCrearData>> => {
+    const mutationOptions: UseMutationOptions<AgentesManualesCrearResponse, AgentesManualesCrearError, Options<AgentesManualesCrearData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await agentesManualesCrear({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const bajasListarQueryKey = (options: Options<BajasListarData>) => createQueryKey('bajasListar', options);
+
+export const bajasListarOptions = (options: Options<BajasListarData>) => queryOptions<BajasListarResponse, DefaultError, BajasListarResponse, ReturnType<typeof bajasListarQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await bajasListar({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: bajasListarQueryKey(options)
+});
+
+export const bajasCrearMutation = (options?: Partial<Options<BajasCrearData>>): UseMutationOptions<BajasCrearResponse, DefaultError, Options<BajasCrearData>> => {
+    const mutationOptions: UseMutationOptions<BajasCrearResponse, DefaultError, Options<BajasCrearData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await bajasCrear({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const bajasBorrarMutation = (options?: Partial<Options<BajasBorrarData>>): UseMutationOptions<BajasBorrarResponse, DefaultError, Options<BajasBorrarData>> => {
+    const mutationOptions: UseMutationOptions<BajasBorrarResponse, DefaultError, Options<BajasBorrarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await bajasBorrar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const bajasModificarMutation = (options?: Partial<Options<BajasModificarData>>): UseMutationOptions<BajasModificarResponse, DefaultError, Options<BajasModificarData>> => {
+    const mutationOptions: UseMutationOptions<BajasModificarResponse, DefaultError, Options<BajasModificarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await bajasModificar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const agentesBorradosListarQueryKey = (options?: Options<AgentesBorradosListarData>) => createQueryKey('agentesBorradosListar', options);
+
+export const agentesBorradosListarOptions = (options?: Options<AgentesBorradosListarData>) => queryOptions<AgentesBorradosListarResponse, DefaultError, AgentesBorradosListarResponse, ReturnType<typeof agentesBorradosListarQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await agentesBorradosListar({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: agentesBorradosListarQueryKey(options)
+});
+
+export const agentesBorradosRecuperarMutation = (options?: Partial<Options<AgentesBorradosRecuperarData>>): UseMutationOptions<AgentesBorradosRecuperarResponse, DefaultError, Options<AgentesBorradosRecuperarData>> => {
+    const mutationOptions: UseMutationOptions<AgentesBorradosRecuperarResponse, DefaultError, Options<AgentesBorradosRecuperarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await agentesBorradosRecuperar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const sesionesAnadirMutation = (options?: Partial<Options<SesionesAnadirData>>): UseMutationOptions<SesionesAnadirResponse, DefaultError, Options<SesionesAnadirData>> => {
+    const mutationOptions: UseMutationOptions<SesionesAnadirResponse, DefaultError, Options<SesionesAnadirData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await sesionesAnadir({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const sesionesEliminarMutation = (options?: Partial<Options<SesionesEliminarData>>): UseMutationOptions<SesionesEliminarResponse, DefaultError, Options<SesionesEliminarData>> => {
+    const mutationOptions: UseMutationOptions<SesionesEliminarResponse, DefaultError, Options<SesionesEliminarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await sesionesEliminar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const sesionesModificarMutation = (options?: Partial<Options<SesionesModificarData>>): UseMutationOptions<SesionesModificarResponse, DefaultError, Options<SesionesModificarData>> => {
+    const mutationOptions: UseMutationOptions<SesionesModificarResponse, DefaultError, Options<SesionesModificarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await sesionesModificar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const sesionesRecuperarMutation = (options?: Partial<Options<SesionesRecuperarData>>): UseMutationOptions<SesionesRecuperarResponse, DefaultError, Options<SesionesRecuperarData>> => {
+    const mutationOptions: UseMutationOptions<SesionesRecuperarResponse, DefaultError, Options<SesionesRecuperarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await sesionesRecuperar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const sinSesionesListarQueryKey = (options: Options<SinSesionesListarData>) => createQueryKey('sinSesionesListar', options);
+
+export const sinSesionesListarOptions = (options: Options<SinSesionesListarData>) => queryOptions<SinSesionesListarResponse, DefaultError, SinSesionesListarResponse, ReturnType<typeof sinSesionesListarQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await sinSesionesListar({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: sinSesionesListarQueryKey(options)
+});
+
+export const equivalenciasListarQueryKey = (options?: Options<EquivalenciasListarData>) => createQueryKey('equivalenciasListar', options);
+
+export const equivalenciasListarOptions = (options?: Options<EquivalenciasListarData>) => queryOptions<EquivalenciasListarResponse, DefaultError, EquivalenciasListarResponse, ReturnType<typeof equivalenciasListarQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await equivalenciasListar({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: equivalenciasListarQueryKey(options)
+});
+
+export const equivalenciasListarRevisadosQueryKey = (options?: Options<EquivalenciasListarRevisadosData>) => createQueryKey('equivalenciasListarRevisados', options);
+
+export const equivalenciasListarRevisadosOptions = (options?: Options<EquivalenciasListarRevisadosData>) => queryOptions<EquivalenciasListarRevisadosResponse, DefaultError, EquivalenciasListarRevisadosResponse, ReturnType<typeof equivalenciasListarRevisadosQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await equivalenciasListarRevisados({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: equivalenciasListarRevisadosQueryKey(options)
+});
+
+export const equivalenciasBorrarRevisadoMutation = (options?: Partial<Options<EquivalenciasBorrarRevisadoData>>): UseMutationOptions<EquivalenciasBorrarRevisadoResponse, DefaultError, Options<EquivalenciasBorrarRevisadoData>> => {
+    const mutationOptions: UseMutationOptions<EquivalenciasBorrarRevisadoResponse, DefaultError, Options<EquivalenciasBorrarRevisadoData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await equivalenciasBorrarRevisado({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const equivalenciasBorrarMutation = (options?: Partial<Options<EquivalenciasBorrarData>>): UseMutationOptions<EquivalenciasBorrarResponse, DefaultError, Options<EquivalenciasBorrarData>> => {
+    const mutationOptions: UseMutationOptions<EquivalenciasBorrarResponse, DefaultError, Options<EquivalenciasBorrarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await equivalenciasBorrar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const unidadesListarQueryKey = (options?: Options<UnidadesListarData>) => createQueryKey('unidadesListar', options);
+
+export const unidadesListarOptions = (options?: Options<UnidadesListarData>) => queryOptions<UnidadesListarResponse, DefaultError, UnidadesListarResponse, ReturnType<typeof unidadesListarQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await unidadesListar({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: unidadesListarQueryKey(options)
+});
+
+export const unidadesCorregirMutation = (options?: Partial<Options<UnidadesCorregirData>>): UseMutationOptions<UnidadesCorregirResponse, DefaultError, Options<UnidadesCorregirData>> => {
+    const mutationOptions: UseMutationOptions<UnidadesCorregirResponse, DefaultError, Options<UnidadesCorregirData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unidadesCorregir({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const unidadesVolverAlExcelMutation = (options?: Partial<Options<UnidadesVolverAlExcelData>>): UseMutationOptions<UnidadesVolverAlExcelResponse, DefaultError, Options<UnidadesVolverAlExcelData>> => {
+    const mutationOptions: UseMutationOptions<UnidadesVolverAlExcelResponse, DefaultError, Options<UnidadesVolverAlExcelData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unidadesVolverAlExcel({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const excelCompletoDescargarQueryKey = (options?: Options<ExcelCompletoDescargarData>) => createQueryKey('excelCompletoDescargar', options);
+
+export const excelCompletoDescargarOptions = (options?: Options<ExcelCompletoDescargarData>) => queryOptions<ExcelCompletoDescargarResponse, DefaultError, ExcelCompletoDescargarResponse, ReturnType<typeof excelCompletoDescargarQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await excelCompletoDescargar({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: excelCompletoDescargarQueryKey(options)
+});

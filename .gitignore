@@ -6,3 +6,11 @@ dist/
 *.tsbuildinfo
 .env
 coverage/
+
+# Base de datos SQLite local (datos reales: nunca se suben)
+apps/backend/data/
+*.db
+*.db-journal
+
+# Copias de trabajo temporales de los agentes
+.claude/worktrees/

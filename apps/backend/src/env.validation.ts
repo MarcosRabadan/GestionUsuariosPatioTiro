@@ -3,10 +3,8 @@ import { z } from "zod";
 // Variables de entorno que el backend necesita. Añade aquí las nuevas.
 const envSchema = z
   .object({
-    DATABASE_URL: z.string().url(),
-    JWT_SECRET: z.string().min(32, "debe tener al menos 32 caracteres"),
-    JWT_EXPIRES_IN: z.string().default("8h"),
-    CORS_ORIGINS: z.string().optional(),
+    DATABASE_URL: z.string().startsWith("file:", "debe ser un archivo SQLite (file:...)"),
+    WEB_DIST_DIR: z.string().optional(),
     NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
     PORT: z.coerce.number().int().positive().default(4000),
   })

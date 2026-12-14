@@ -10,36 +10,36 @@
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,test,prisma}/**/*.ts\"",
     "test": "jest",
-    "generate:spec": "ts-node --transpile-only --project tsconfig.json src/generate-spec.ts",
-    "prisma:seed": "prisma db seed"
+    "generate:spec": "ts-node --transpile-only --project tsconfig.json src/generate-spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.0",
     "@nestjs/config": "^4.0.0",
     "@nestjs/core": "^11.1.0",
-    "@nestjs/jwt": "^11.0.2",
     "@nestjs/platform-express": "^11.1.0",
     "@nestjs/swagger": "^11.2.0",
-    "@nestjs/throttler": "^6.5.0",
     "@prisma/client": "^6.9.0",
-    "bcryptjs": "^3.0.2",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^3.25.0"
   },
   "devDependencies": {
-    "@patio-tiro/eslint-config": "workspace:*",
-    "@patio-tiro/typescript-config": "workspace:*",
     "@nestjs/cli": "^11.0.0",
     "@nestjs/testing": "^11.1.0",
+    "@patio-tiro/eslint-config": "workspace:*",
+    "@patio-tiro/typescript-config": "workspace:*",
     "@types/express": "^5.0.0",
     "@types/jest": "^29.5.0",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.0.0",
+    "@types/supertest": "^7.2.1",
     "eslint": "^9.39.0",
     "jest": "^29.7.0",
     "prisma": "^6.9.0",
+    "supertest": "^7.3.2",
     "ts-jest": "^29.3.0",
     "ts-node": "^10.9.0",
     "typescript": "^5.8.0"
@@ -52,11 +52,18 @@
     ],
     "rootDir": ".",
     "testMatch": [
-      "**/test/unit/**/*.spec.ts"
+      "**/test/unit/**/*.spec.ts",
+      "**/test/integration/**/*.spec.ts"
     ],
     "transform": {
       "^.+\\.ts$": "ts-jest"
     },
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "globalSetup": "<rootDir>/test/integration/support/global-setup.ts",
+    "globalTeardown": "<rootDir>/test/integration/support/global-teardown.ts",
+    "setupFiles": [
+      "<rootDir>/test/integration/support/base-por-fichero.ts"
+    ],
+    "maxWorkers": 1
   }
 }

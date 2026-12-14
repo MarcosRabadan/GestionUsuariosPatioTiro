@@ -4,88 +4,831 @@ export type ClientOptions = {
     baseUrl: string;
 };
 
-export type RegisterDto = {
-    email: string;
-    name: string;
-    password: string;
-};
-
-export type AuthTokenDto = {
-    accessToken: string;
-};
-
-export type LoginDto = {
-    email: string;
-    password: string;
-};
-
 export type HealthResponseDto = {
     status: 'ok' | 'error';
     database: 'up' | 'down';
 };
 
-export type Role = 'User' | 'Admin';
+export type SubirImportacionDto = {
+    /**
+     * Libro de Excel (.xls o .xlsx)
+     */
+    fichero: Blob | File;
+};
 
-export type UserDto = {
+export type SesionesPorPracticaDto = {
+    tiro: number;
+    patio: number;
+    extensible: number;
+};
+
+export type AvisoImportacionDto = {
+    /**
+     * Pestaña del Excel
+     */
+    pestana: string;
+    /**
+     * Fila del Excel, desde 1
+     */
+    fila: number;
+    /**
+     * Por qué no se ha tenido en cuenta
+     */
+    motivo: string;
+};
+
+export type MesCuadranteDto = {
+    /**
+     * 1-12
+     */
+    mes: number;
+    anio: number;
+};
+
+/**
+ * MISMO_NOMBRE: un nombre con dos TIP. MISMO_TIP: un TIP con dos nombres
+ */
+export type TipoDeTipDudoso = 'MISMO_NOMBRE' | 'MISMO_TIP';
+
+export type IdentidadTipDto = {
+    tip: string;
+    /**
+     * Tal como vienen la primera vez que aparecen
+     */
+    apellidos: string;
+    nombre: string;
+    /**
+     * Sesiones del libro con este TIP y este nombre (0: solo guardado)
+     */
+    sesiones: number;
+    /**
+     * Si ya hay un Agente guardado con este TIP
+     */
+    guardado: boolean;
+};
+
+export type TipDudosoDto = {
+    /**
+     * Identifica el caso al enviar la decisión
+     */
     id: string;
-    email: string;
-    name: string;
-    role: Role;
-    createdAt: string;
-};
-
-export type UpdateUserDto = {
-    name?: string;
-    role?: Role;
-};
-
-export type AuthRegisterData = {
-    body: RegisterDto;
-    path?: never;
-    query?: never;
-    url: '/api/v1/auth/register';
-};
-
-export type AuthRegisterErrors = {
     /**
-     * El email ya está registrado
+     * MISMO_NOMBRE: un nombre con dos TIP. MISMO_TIP: un TIP con dos nombres
      */
-    409: unknown;
+    tipo: TipoDeTipDudoso;
     /**
-     * Demasiados intentos
+     * Siempre dos
      */
-    429: unknown;
+    identidades: Array<IdentidadTipDto>;
 };
 
-export type AuthRegisterResponses = {
-    201: AuthTokenDto;
-};
-
-export type AuthRegisterResponse = AuthRegisterResponses[keyof AuthRegisterResponses];
-
-export type AuthLoginData = {
-    body: LoginDto;
-    path?: never;
-    query?: never;
-    url: '/api/v1/auth/login';
-};
-
-export type AuthLoginErrors = {
+export type IgnoradasImportacionDto = {
     /**
-     * Email o contraseña incorrectos
+     * Sesiones de Agentes borrados que el Excel sigue trayendo
      */
-    401: unknown;
+    agentesBorrados: number;
     /**
-     * Demasiados intentos
+     * Sesiones que la persona eliminó a mano y que el Excel sigue trayendo
      */
-    429: unknown;
+    sesionesEliminadas: number;
 };
 
-export type AuthLoginResponses = {
-    200: AuthTokenDto;
+export type Practica = 'TIRO' | 'PATIO' | 'EXTENSIBLE';
+
+export type SesionCambiadaDto = {
+    tip: string;
+    apellidos: string;
+    nombre: string;
+    /**
+     * AAAA-MM-DD
+     */
+    fecha: string;
+    practica: Practica;
 };
 
-export type AuthLoginResponse = AuthLoginResponses[keyof AuthLoginResponses];
+export type CambiosImportacionDto = {
+    /**
+     * Sesiones nuevas que no estaban guardadas
+     */
+    anadidas: number;
+    /**
+     * Sesiones guardadas que ya no vienen (o vienen anuladas)
+     */
+    desaparecen: number;
+    /**
+     * Sesiones guardadas que siguen viniendo
+     */
+    seMantienen: number;
+    /**
+     * Las que desaparecen, por fecha
+     */
+    sesionesQueDesaparecen: Array<SesionCambiadaDto>;
+};
+
+export type ImportacionPendienteDto = {
+    /**
+     * Identificador para confirmarla
+     */
+    id: string;
+    nombreFichero: string;
+    /**
+     * Sesiones que se han leído
+     */
+    sesiones: number;
+    /**
+     * Agentes distintos en esas Sesiones
+     */
+    agentes: number;
+    porPractica: SesionesPorPracticaDto;
+    /**
+     * Pestañas leídas como Registro de Unidad
+     */
+    registrosDeUnidad: Array<string>;
+    /**
+     * Filas con TIP que no se han tenido en cuenta
+     */
+    avisos: Array<AvisoImportacionDto>;
+    /**
+     * Pestaña leída como Cuadrante, o null si el libro no lo trae
+     */
+    cuadrante: string | null;
+    /**
+     * Mes y año del Cuadrante, o null si no los trae o no hay Cuadrante
+     */
+    mesCuadrante: MesCuadranteDto | null;
+    /**
+     * Agentes convocados en el Cuadrante
+     */
+    convocatorias: number;
+    /**
+     * Plazas libres del Cuadrante (filas sin Agente)
+     */
+    plazasLibres: number;
+    /**
+     * Pestaña leída como Anexo de Extensible, o null si el libro no la trae
+     */
+    anexoExtensible: string | null;
+    /**
+     * Convocados a Extensible en el Anexo de Extensible
+     */
+    convocadosExtensible: number;
+    /**
+     * Plazas libres del Anexo de Extensible (filas sin Agente)
+     */
+    plazasLibresExtensible: number;
+    /**
+     * Casos en los que dos TIP podrían ser el mismo Agente, aún sin decidir
+     */
+    tipsDudosos: Array<TipDudosoDto>;
+    ignoradas: IgnoradasImportacionDto;
+    cambios: CambiosImportacionDto;
+};
+
+export type DecisionDeTipDudoso = 'FUSIONAR' | 'DISTINTOS' | 'MISMO_AGENTE';
+
+export type DecisionTipDudosoDto = {
+    /**
+     * `id` del caso dudoso
+     */
+    caso: string;
+    decision: DecisionDeTipDudoso;
+    /**
+     * Con FUSIONAR: el TIP que se queda
+     */
+    tipCorrecto?: string;
+};
+
+export type ConfirmarImportacionDto = {
+    decisiones?: Array<DecisionTipDudosoDto>;
+};
+
+export type ImportacionDto = {
+    id: number;
+    fecha: string;
+    nombreFichero: string;
+    /**
+     * Sesiones guardadas
+     */
+    sesiones: number;
+    /**
+     * Equivalencias de TIP creadas al confirmar
+     */
+    equivalenciasCreadas: number;
+};
+
+export type ImportacionGuardadaDto = {
+    fecha: string;
+    nombreFichero: string;
+    /**
+     * Sesiones guardadas
+     */
+    sesiones: number;
+};
+
+export type UltimaImportacionDto = {
+    importacion: ImportacionGuardadaDto | null;
+};
+
+export type ActividadDto = {
+    anio: number;
+    numero: 1 | 2;
+    nombre: string;
+};
+
+export type UnidadDto = {
+    codigo: string;
+    nombre: string;
+    /**
+     * Si es Burocrática (su única Práctica obligatoria es el tiro)
+     */
+    burocratica: boolean;
+};
+
+export type TotalUnidadDto = {
+    unidad: UnidadDto;
+    /**
+     * Agentes de la Unidad que cumplen en la Actividad, sin contar a los que están de baja
+     */
+    cumplen: number;
+    /**
+     * Agentes en activo, según el último Cuadrante
+     */
+    presentes: number | null;
+    /**
+     * Puestos, según el último Cuadrante
+     */
+    catalogo: number | null;
+};
+
+/**
+ * Prácticas obligatorias que le faltan (el Extensible no cuenta). Vacío si cumple
+ */
+export type PracticaObligatoria = 'TIRO' | 'PATIO';
+
+export type ConvocadoDto = {
+    fecha: string;
+    practica: PracticaObligatoria;
+};
+
+export type EstadoAgenteDto = {
+    tip: string;
+    apellidos: string;
+    nombre: string;
+    /**
+     * Empleo tal como viene en el Excel
+     */
+    empleo: string;
+    /**
+     * Unidad actual en la Actividad: la de su Sesión más reciente dentro de ella
+     */
+    unidad: UnidadDto;
+    /**
+     * Fecha del tiro en la Actividad
+     */
+    tiro: string | null;
+    /**
+     * Fecha del patio en la Actividad
+     */
+    patio: string | null;
+    /**
+     * Fecha del Extensible en la Actividad. No cuenta para cumplir
+     */
+    extensible: string | null;
+    /**
+     * Prácticas obligatorias que le faltan (el Extensible no cuenta). Vacío si cumple
+     */
+    faltan: Array<PracticaObligatoria>;
+    /**
+     * Si ha hecho todas sus Prácticas obligatorias; si no, y no está de baja, es Pendiente
+     */
+    cumple: boolean;
+    /**
+     * Si tiene una Baja que afecta a la Actividad: no es Pendiente aunque le falte algo y no cuenta en las cifras
+     */
+    deBaja: boolean;
+    /**
+     * Convocatorias del Cuadrante en la Actividad a Prácticas que le faltan. No son Sesiones hechas
+     */
+    convocatorias: Array<ConvocadoDto>;
+    /**
+     * Fechas en las que está convocado a Extensible en la Actividad (Anexo de Extensible), aunque cumpla
+     */
+    convocadoAExtensible: Array<string>;
+};
+
+export type EstadoActividadDto = {
+    /**
+     * Elementos de la lista filtrada, en todas las páginas
+     */
+    total: number;
+    /**
+     * Página devuelta, desde 1
+     */
+    pagina: number;
+    /**
+     * Elementos por página
+     */
+    porPagina: number;
+    actividad: ActividadDto;
+    /**
+     * Unidades actuales de todos los Agentes de la Actividad, sin aplicar los filtros
+     */
+    unidades: Array<UnidadDto>;
+    /**
+     * Por Unidad, los Agentes que cumplen frente a sus Presentes y su Catálogo
+     */
+    totales: Array<TotalUnidadDto>;
+    /**
+     * Agentes de la página que pasan los filtros, por Unidad y apellidos
+     */
+    agentes: Array<EstadoAgenteDto>;
+};
+
+export type ActividadEliminadaDto = {
+    /**
+     * Sesiones borradas, del Excel y manuales
+     */
+    sesiones: number;
+    /**
+     * Convocatorias borradas, del Cuadrante y del Anexo
+     */
+    convocatorias: number;
+    /**
+     * Agentes borrados porque se han quedado sin Sesiones
+     */
+    agentes: number;
+};
+
+export type TotalDelAnioUnidadDto = {
+    unidad: UnidadDto;
+    /**
+     * Agentes que cumplen la 1ª Actividad, sin contar los de baja
+     */
+    cumplenPrimera: number;
+    /**
+     * Agentes que cumplen la 2ª Actividad, sin contar los de baja
+     */
+    cumplenSegunda: number;
+    /**
+     * Agentes que cumplen la 1ª y la 2ª Actividad
+     */
+    cumplenAmbas: number;
+    /**
+     * Agentes en activo, según el último Cuadrante
+     */
+    presentes: number | null;
+    /**
+     * Puestos, según el último Cuadrante
+     */
+    catalogo: number | null;
+};
+
+/**
+ * Cumple, Pendiente, sin Sesiones en la Actividad o de baja en ella (la Baja manda sobre lo demás)
+ */
+export type SituacionEnActividad = 'CUMPLE' | 'PENDIENTE' | 'SIN_SESIONES' | 'DE_BAJA';
+
+export type EnActividadDto = {
+    /**
+     * Cumple, Pendiente, sin Sesiones en la Actividad o de baja en ella (la Baja manda sobre lo demás)
+     */
+    situacion: SituacionEnActividad;
+    /**
+     * Prácticas obligatorias que le faltan si es Pendiente; vacío en otro caso
+     */
+    faltan: Array<PracticaObligatoria>;
+};
+
+export type AgenteDelAnioDto = {
+    tip: string;
+    apellidos: string;
+    nombre: string;
+    /**
+     * Empleo tal como viene en el Excel
+     */
+    empleo: string;
+    /**
+     * Unidad de su Sesión más reciente del año: la de la 2ª si tiene Sesiones en ella
+     */
+    unidad: UnidadDto;
+    /**
+     * Cómo quedó en la 1ª Actividad
+     */
+    primera: EnActividadDto;
+    /**
+     * Cómo quedó en la 2ª Actividad
+     */
+    segunda: EnActividadDto;
+};
+
+export type AnioDeActividadesDto = {
+    /**
+     * Elementos de la lista filtrada, en todas las páginas
+     */
+    total: number;
+    /**
+     * Página devuelta, desde 1
+     */
+    pagina: number;
+    /**
+     * Elementos por página
+     */
+    porPagina: number;
+    anio: number;
+    nombre: string;
+    primera: ActividadDto;
+    segunda: ActividadDto;
+    /**
+     * Unidades de todos los Agentes del año, sin aplicar los filtros
+     */
+    unidades: Array<UnidadDto>;
+    /**
+     * Por Unidad, los que cumplen la 1ª, la 2ª y las dos frente a sus Presentes
+     */
+    totales: Array<TotalDelAnioUnidadDto>;
+    /**
+     * Agentes de la página que pasan los filtros, por Unidad y apellidos
+     */
+    agentes: Array<AgenteDelAnioDto>;
+};
+
+export type CampoEditableDeAgente = 'apellidos' | 'nombre' | 'empleo';
+
+export type DatoEditadoDto = {
+    campo: CampoEditableDeAgente;
+    /**
+     * Valor que trae el Excel
+     */
+    excel: string;
+};
+
+/**
+ * EXCEL: sale del Excel. MANUAL: Sesión manual, ninguna importación la toca
+ */
+export type OrigenDeSesion = 'EXCEL' | 'MANUAL';
+
+export type SesionDeFichaDto = {
+    /**
+     * Identifica la Sesión al eliminarla o modificarla
+     */
+    id: number;
+    fecha: string;
+    practica: 'TIRO' | 'PATIO' | 'EXTENSIBLE';
+    /**
+     * Unidad en la que hizo la Sesión
+     */
+    unidad: UnidadDto;
+    /**
+     * EXCEL: sale del Excel. MANUAL: Sesión manual, ninguna importación la toca
+     */
+    origen: OrigenDeSesion;
+};
+
+export type SesionesDeActividadDto = {
+    actividad: ActividadDto;
+    /**
+     * De la más antigua a la más reciente
+     */
+    sesiones: Array<SesionDeFichaDto>;
+};
+
+export type SesionEliminadaDto = {
+    /**
+     * Identifica la Sesión eliminada al recuperarla
+     */
+    id: number;
+    fecha: string;
+    practica: 'TIRO' | 'PATIO' | 'EXTENSIBLE';
+    /**
+     * Unidad de la Sesión que se eliminó
+     */
+    unidad: UnidadDto;
+};
+
+export type FichaAgenteDto = {
+    tip: string;
+    apellidos: string;
+    nombre: string;
+    /**
+     * Empleo: el del Excel o, si está corregido a mano, el corregido
+     */
+    empleo: string;
+    /**
+     * Apellidos, nombre o Empleo corregidos a mano («editado»), con su valor del Excel. Las importaciones no los cambian
+     */
+    datosEditados: Array<DatoEditadoDto>;
+    /**
+     * Unidad actual: la de su Sesión más reciente
+     */
+    unidad: UnidadDto | null;
+    /**
+     * Sus Sesiones agrupadas por Actividad, de la más reciente a la más antigua
+     */
+    actividades: Array<SesionesDeActividadDto>;
+    /**
+     * Sus Sesiones eliminadas, por fecha. Se pueden recuperar
+     */
+    sesionesEliminadas: Array<SesionEliminadaDto>;
+    /**
+     * Fechas en las que está convocado a Extensible según el último Excel, por fecha
+     */
+    convocadoAExtensible: Array<string>;
+};
+
+export type EditarDatosAgenteDto = {
+    /**
+     * Se guarda recortado y en mayúsculas
+     */
+    apellidos?: string;
+    /**
+     * Se guarda recortado y en mayúsculas
+     */
+    nombre?: string;
+    /**
+     * Se guarda recortado
+     */
+    empleo?: string;
+};
+
+export type ActividadElegibleDto = {
+    anio: number;
+    numero: 1 | 2;
+    nombre: string;
+    /**
+     * Si es la Actividad en curso hoy (en julio y agosto no hay ninguna)
+     */
+    enCurso: boolean;
+};
+
+export type OpcionesDeAltaDto = {
+    /**
+     * La en curso y las anteriores, de la más reciente a la más antigua; nunca una futura
+     */
+    actividades: Array<ActividadElegibleDto>;
+    /**
+     * Todas las Unidades, aunque no se haya importado ningún Excel
+     */
+    unidades: Array<UnidadDto>;
+};
+
+export type ActividadElegidaDto = {
+    anio: number;
+    numero: 1 | 2;
+};
+
+export type SesionDeAltaDto = {
+    practica: Practica;
+    /**
+     * AAAA-MM-DD, dentro de la Actividad elegida
+     */
+    fecha: string;
+};
+
+export type AltaAgenteManualDto = {
+    actividad: ActividadElegidaDto;
+    /**
+     * Se admite con guiones o espacios; se guarda normalizado (letra + 5 dígitos + letra)
+     */
+    tip: string;
+    /**
+     * Se guarda recortado y en mayúsculas
+     */
+    apellidos: string;
+    /**
+     * Se guarda recortado y en mayúsculas
+     */
+    nombre: string;
+    /**
+     * Texto libre; vacío si no se indica
+     */
+    empleo?: string;
+    /**
+     * Código de la Unidad
+     */
+    unidad: string;
+    /**
+     * De 1 a 3 Prácticas, sin repetir ninguna, cada una con su fecha
+     */
+    sesiones: Array<SesionDeAltaDto>;
+    /**
+     * Confirma que es otra persona aunque haya un Agente con el mismo nombre
+     */
+    esOtraPersona?: boolean;
+};
+
+/**
+ * Campo al que se refiere el error; TIRO, PATIO o EXTENSIBLE es su fecha
+ */
+export type CampoDeAlta = 'actividad' | 'tip' | 'sesiones' | 'TIRO' | 'PATIO' | 'EXTENSIBLE';
+
+export type ErrorDeAltaDto = {
+    statusCode: number;
+    message: string | Array<string>;
+    /**
+     * Campo al que se refiere el error; TIRO, PATIO o EXTENSIBLE es su fecha
+     */
+    campo?: CampoDeAlta;
+};
+
+/**
+ * AGENTE_EXISTE: el TIP ya es de un Agente. AGENTE_BORRADO: el TIP es de un Agente borrado (se puede recuperar). TIP_ERRONEO: el TIP es el erróneo de una Equivalencia de TIP (`tipCorrecto` dice cuál es el bueno)
+ */
+export type MotivoDeConflicto = 'AGENTE_EXISTE' | 'AGENTE_BORRADO' | 'TIP_ERRONEO' | 'MISMO_NOMBRE';
+
+export type AgenteQueYaExisteDto = {
+    tip: string;
+    apellidos: string;
+    nombre: string;
+};
+
+export type ConflictoDeAltaDto = {
+    statusCode: number;
+    /**
+     * AGENTE_EXISTE: el TIP ya es de un Agente. AGENTE_BORRADO: el TIP es de un Agente borrado (se puede recuperar). TIP_ERRONEO: el TIP es el erróneo de una Equivalencia de TIP (`tipCorrecto` dice cuál es el bueno)
+     */
+    motivo: MotivoDeConflicto;
+    message: string;
+    /**
+     * El Agente que ya tiene ese TIP o que se llama igual; si es un TIP erróneo, el Agente del TIP correcto (sin apellidos ni nombre si no se encuentra)
+     */
+    agente: AgenteQueYaExisteDto;
+    /**
+     * Solo con TIP_ERRONEO: el TIP correcto de la Equivalencia
+     */
+    tipCorrecto?: string;
+};
+
+export type BajaDto = {
+    id: number;
+    /**
+     * TIP normalizado del Agente
+     */
+    tip: string;
+    /**
+     * Primer día de la Baja
+     */
+    desde: string;
+    /**
+     * Último día de la Baja, o `null` si no tiene fecha de fin
+     */
+    hasta: string | null;
+};
+
+export type PeriodoDeBajaDto = {
+    /**
+     * AAAA-MM-DD
+     */
+    desde: string;
+    /**
+     * AAAA-MM-DD, no anterior a desde. Sin ella (o `null`), la Baja no tiene fin
+     */
+    hasta?: string | null;
+};
+
+export type AgenteBorradoDto = {
+    tip: string;
+    apellidos: string;
+    nombre: string;
+    empleo: string;
+    /**
+     * Sesiones que tenía al borrarlo
+     */
+    sesiones: number;
+    /**
+     * Cuándo se borró
+     */
+    borrado: string;
+};
+
+export type SesionManualDto = {
+    practica: Practica;
+    /**
+     * AAAA-MM-DD, dentro de una Actividad
+     */
+    fecha: string;
+    /**
+     * Código de la Unidad
+     */
+    unidad: string;
+};
+
+export type AgenteSinSesionesDto = {
+    tip: string;
+    apellidos: string;
+    nombre: string;
+    /**
+     * Empleo tal como viene en el Excel
+     */
+    empleo: string;
+    /**
+     * Unidad actual: la de su Sesión más reciente en las Actividades anteriores
+     */
+    unidad: UnidadDto;
+    /**
+     * Última Actividad anterior con Sesiones
+     */
+    ultimaActividad: ActividadDto;
+    /**
+     * Fecha de su Sesión más reciente
+     */
+    ultimaSesion: string;
+};
+
+export type SinSesionesDto = {
+    /**
+     * Elementos de la lista filtrada, en todas las páginas
+     */
+    total: number;
+    /**
+     * Página devuelta, desde 1
+     */
+    pagina: number;
+    /**
+     * Elementos por página
+     */
+    porPagina: number;
+    actividad: ActividadDto;
+    /**
+     * Unidades de todos los Agentes Sin Sesiones (los de baja incluidos), sin filtrar
+     */
+    unidades: Array<UnidadDto>;
+    /**
+     * Sin Sesiones de la página, por Unidad y apellidos
+     */
+    agentes: Array<AgenteSinSesionesDto>;
+    /**
+     * Agentes sin Sesiones en la Actividad que tienen una Baja que la afecta: no son Sin Sesiones
+     */
+    deBaja: Array<AgenteSinSesionesDto>;
+};
+
+export type EquivalenciaTipDto = {
+    tipErroneo: string;
+    tipCorrecto: string;
+    /**
+     * Del Agente del TIP correcto
+     */
+    apellidos: string | null;
+    nombre: string | null;
+    creada: string;
+};
+
+export type DecisionRevisada = 'DISTINTOS' | 'MISMO_AGENTE';
+
+export type TipDudosoRevisadoDto = {
+    id: number;
+    tipo: TipoDeTipDudoso;
+    decision: DecisionRevisada;
+    tipA: string;
+    nombreA: string;
+    tipB: string;
+    nombreB: string;
+    creado: string;
+};
+
+export type CifraDto = {
+    /**
+     * Según el último Cuadrante
+     */
+    excel: number | null;
+    /**
+     * Corregido a mano, si lo está
+     */
+    corregido: number | null;
+    /**
+     * El corregido si existe y, si no, el del Excel
+     */
+    vale: number | null;
+    /**
+     * Si hay un valor corregido a mano
+     */
+    editado: boolean;
+};
+
+export type UnidadConCifrasDto = {
+    codigo: string;
+    nombre: string;
+    burocratica: boolean;
+    /**
+     * CODIGO de la tabla de Unidades del Cuadrante
+     */
+    codigoCuadrante: string | null;
+    /**
+     * Puestos
+     */
+    catalogo: CifraDto;
+    /**
+     * Agentes en activo
+     */
+    presentes: CifraDto;
+};
+
+export type CorregirUnidadDto = {
+    catalogo?: number;
+    presentes?: number;
+};
+
+export type CifraDeUnidad = 'catalogo' | 'presentes';
 
 export type HealthCheckData = {
     body?: never;
@@ -100,115 +843,873 @@ export type HealthCheckResponses = {
 
 export type HealthCheckResponse = HealthCheckResponses[keyof HealthCheckResponses];
 
-export type UsersMeData = {
-    body?: never;
+export type ImportacionesSubirData = {
+    body: SubirImportacionDto;
     path?: never;
     query?: never;
-    url: '/api/v1/me';
+    url: '/api/v1/importaciones';
 };
 
-export type UsersMeErrors = {
+export type ImportacionesSubirErrors = {
     /**
-     * Sin sesión
+     * Falta el fichero o no se puede leer
      */
-    401: unknown;
+    400: unknown;
 };
 
-export type UsersMeResponses = {
-    200: UserDto;
+export type ImportacionesSubirResponses = {
+    201: ImportacionPendienteDto;
 };
 
-export type UsersMeResponse = UsersMeResponses[keyof UsersMeResponses];
+export type ImportacionesSubirResponse = ImportacionesSubirResponses[keyof ImportacionesSubirResponses];
 
-export type UsersFindAllData = {
-    body?: never;
-    path?: never;
+export type ImportacionesConfirmarData = {
+    body?: ConfirmarImportacionDto;
+    path: {
+        id: string;
+    };
     query?: never;
-    url: '/api/v1/users';
+    url: '/api/v1/importaciones/{id}/confirmar';
 };
 
-export type UsersFindAllErrors = {
+export type ImportacionesConfirmarErrors = {
     /**
-     * Sin sesión
+     * Alguna decisión no encaja con los TIP dudosos
      */
-    401: unknown;
+    400: unknown;
     /**
-     * Solo Admin
+     * No es la importación pendiente
      */
-    403: unknown;
+    404: unknown;
 };
 
-export type UsersFindAllResponses = {
-    200: Array<UserDto>;
+export type ImportacionesConfirmarResponses = {
+    201: ImportacionDto;
 };
 
-export type UsersFindAllResponse = UsersFindAllResponses[keyof UsersFindAllResponses];
+export type ImportacionesConfirmarResponse = ImportacionesConfirmarResponses[keyof ImportacionesConfirmarResponses];
 
-export type UsersRemoveData = {
+export type ImportacionesCancelarData = {
     body?: never;
     path: {
         id: string;
     };
     query?: never;
-    url: '/api/v1/users/{id}';
+    url: '/api/v1/importaciones/{id}';
 };
 
-export type UsersRemoveErrors = {
+export type ImportacionesCancelarErrors = {
     /**
-     * Sin sesión
+     * No es la importación pendiente
      */
-    401: unknown;
     404: unknown;
 };
 
-export type UsersRemoveResponses = {
+export type ImportacionesCancelarResponses = {
+    /**
+     * Descartada
+     */
     204: void;
 };
 
-export type UsersRemoveResponse = UsersRemoveResponses[keyof UsersRemoveResponses];
+export type ImportacionesCancelarResponse = ImportacionesCancelarResponses[keyof ImportacionesCancelarResponses];
 
-export type UsersFindOneData = {
+export type ImportacionesUltimaData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/importaciones/ultima';
+};
+
+export type ImportacionesUltimaResponses = {
+    200: UltimaImportacionDto;
+};
+
+export type ImportacionesUltimaResponse = ImportacionesUltimaResponses[keyof ImportacionesUltimaResponses];
+
+export type ActividadesListarData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/actividades';
+};
+
+export type ActividadesListarResponses = {
+    200: Array<ActividadDto>;
+};
+
+export type ActividadesListarResponse = ActividadesListarResponses[keyof ActividadesListarResponses];
+
+export type ActividadesEstadoData = {
     body?: never;
     path: {
-        id: string;
+        anio: number;
+        numero: 1 | 2;
     };
-    query?: never;
-    url: '/api/v1/users/{id}';
+    query?: {
+        /**
+         * Página, desde 1
+         */
+        pagina?: number;
+        /**
+         * Elementos por página
+         */
+        porPagina?: number;
+        /**
+         * Código de la Unidad actual del Agente en la Actividad consultada
+         */
+        unidad?: string;
+        /**
+         * Solo los Agentes Pendientes
+         */
+        soloPendientes?: boolean;
+        /**
+         * Apellidos, nombre o TIP; sin importar tildes ni mayúsculas
+         */
+        buscar?: string;
+        /**
+         * Solo los Agentes que han hecho esta Práctica en la Actividad
+         */
+        hecha?: Practica;
+    };
+    url: '/api/v1/actividades/{anio}/{numero}/estado';
 };
 
-export type UsersFindOneErrors = {
+export type ActividadesEstadoErrors = {
     /**
-     * Sin sesión
+     * La Actividad no existe o un filtro no es válido
      */
-    401: unknown;
-    404: unknown;
+    400: unknown;
 };
 
-export type UsersFindOneResponses = {
-    200: UserDto;
+export type ActividadesEstadoResponses = {
+    200: EstadoActividadDto;
 };
 
-export type UsersFindOneResponse = UsersFindOneResponses[keyof UsersFindOneResponses];
+export type ActividadesEstadoResponse = ActividadesEstadoResponses[keyof ActividadesEstadoResponses];
 
-export type UsersUpdateData = {
-    body: UpdateUserDto;
+export type ActividadesEliminarData = {
+    body?: never;
     path: {
-        id: string;
+        anio: number;
+        numero: 1 | 2;
     };
     query?: never;
-    url: '/api/v1/users/{id}';
+    url: '/api/v1/actividades/{anio}/{numero}';
 };
 
-export type UsersUpdateErrors = {
+export type ActividadesEliminarErrors = {
     /**
-     * Sin sesión
+     * La Actividad no existe
      */
-    401: unknown;
+    400: unknown;
+};
+
+export type ActividadesEliminarResponses = {
+    200: ActividadEliminadaDto;
+};
+
+export type ActividadesEliminarResponse = ActividadesEliminarResponses[keyof ActividadesEliminarResponses];
+
+export type ActividadesAnioData = {
+    body?: never;
+    path: {
+        anio: number;
+    };
+    query?: {
+        /**
+         * Página, desde 1
+         */
+        pagina?: number;
+        /**
+         * Elementos por página
+         */
+        porPagina?: number;
+        /**
+         * Código de la Unidad actual del Agente en la Actividad consultada
+         */
+        unidad?: string;
+        /**
+         * Solo los Agentes Pendientes
+         */
+        soloPendientes?: boolean;
+        /**
+         * Apellidos, nombre o TIP; sin importar tildes ni mayúsculas
+         */
+        buscar?: string;
+    };
+    url: '/api/v1/actividades/{anio}/total';
+};
+
+export type ActividadesAnioErrors = {
+    /**
+     * Un filtro no es válido
+     */
+    400: unknown;
+};
+
+export type ActividadesAnioResponses = {
+    200: AnioDeActividadesDto;
+};
+
+export type ActividadesAnioResponse = ActividadesAnioResponses[keyof ActividadesAnioResponses];
+
+export type ActividadesPendientesXlsxData = {
+    body?: never;
+    path: {
+        anio: number;
+        numero: 1 | 2;
+    };
+    query?: {
+        /**
+         * Código de la Unidad actual del Agente en la Actividad consultada
+         */
+        unidad?: string;
+    };
+    url: '/api/v1/actividades/{anio}/{numero}/pendientes.xlsx';
+};
+
+export type ActividadesPendientesXlsxErrors = {
+    /**
+     * La Actividad no existe o el filtro no es válido
+     */
+    400: unknown;
+};
+
+export type ActividadesPendientesXlsxResponses = {
+    /**
+     * Libro .xlsx con una hoja «Pendientes»
+     */
+    200: Blob | File;
+};
+
+export type ActividadesPendientesXlsxResponse = ActividadesPendientesXlsxResponses[keyof ActividadesPendientesXlsxResponses];
+
+export type AgentesBorradosBorrarData = {
+    body?: never;
+    path: {
+        /**
+         * Se normaliza antes de buscar
+         */
+        tip: string;
+    };
+    query?: never;
+    url: '/api/v1/agentes/{tip}';
+};
+
+export type AgentesBorradosBorrarErrors = {
+    /**
+     * No hay ningún Agente con ese TIP
+     */
     404: unknown;
 };
 
-export type UsersUpdateResponses = {
-    200: UserDto;
+export type AgentesBorradosBorrarResponses = {
+    /**
+     * Borrado
+     */
+    204: void;
 };
 
-export type UsersUpdateResponse = UsersUpdateResponses[keyof UsersUpdateResponses];
+export type AgentesBorradosBorrarResponse = AgentesBorradosBorrarResponses[keyof AgentesBorradosBorrarResponses];
+
+export type AgentesFichaData = {
+    body?: never;
+    path: {
+        /**
+         * Se normaliza antes de buscar
+         */
+        tip: string;
+    };
+    query?: never;
+    url: '/api/v1/agentes/{tip}';
+};
+
+export type AgentesFichaErrors = {
+    /**
+     * No hay ningún Agente con ese TIP
+     */
+    404: unknown;
+};
+
+export type AgentesFichaResponses = {
+    200: FichaAgenteDto;
+};
+
+export type AgentesFichaResponse = AgentesFichaResponses[keyof AgentesFichaResponses];
+
+export type AgentesEditarDatosData = {
+    body: EditarDatosAgenteDto;
+    path: {
+        /**
+         * Se normaliza antes de buscar
+         */
+        tip: string;
+    };
+    query?: never;
+    url: '/api/v1/agentes/{tip}';
+};
+
+export type AgentesEditarDatosErrors = {
+    /**
+     * Apellidos o nombre vacíos
+     */
+    400: unknown;
+    /**
+     * No hay ningún Agente con ese TIP
+     */
+    404: unknown;
+};
+
+export type AgentesEditarDatosResponses = {
+    200: FichaAgenteDto;
+};
+
+export type AgentesEditarDatosResponse = AgentesEditarDatosResponses[keyof AgentesEditarDatosResponses];
+
+export type AgentesVolverAlExcelData = {
+    body?: never;
+    path: {
+        /**
+         * Se normaliza antes de buscar
+         */
+        tip: string;
+        campo: CampoEditableDeAgente;
+    };
+    query?: never;
+    url: '/api/v1/agentes/{tip}/correcciones/{campo}';
+};
+
+export type AgentesVolverAlExcelErrors = {
+    /**
+     * Campo no válido
+     */
+    400: unknown;
+    /**
+     * No hay ningún Agente con ese TIP
+     */
+    404: unknown;
+};
+
+export type AgentesVolverAlExcelResponses = {
+    200: FichaAgenteDto;
+};
+
+export type AgentesVolverAlExcelResponse = AgentesVolverAlExcelResponses[keyof AgentesVolverAlExcelResponses];
+
+export type AgentesManualesEmpleosData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/agentes-manuales/empleos';
+};
+
+export type AgentesManualesEmpleosResponses = {
+    200: Array<string>;
+};
+
+export type AgentesManualesEmpleosResponse = AgentesManualesEmpleosResponses[keyof AgentesManualesEmpleosResponses];
+
+export type AgentesManualesOpcionesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/agentes-manuales/opciones';
+};
+
+export type AgentesManualesOpcionesResponses = {
+    200: OpcionesDeAltaDto;
+};
+
+export type AgentesManualesOpcionesResponse = AgentesManualesOpcionesResponses[keyof AgentesManualesOpcionesResponses];
+
+export type AgentesManualesCrearData = {
+    body: AltaAgenteManualDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/agentes-manuales';
+};
+
+export type AgentesManualesCrearErrors = {
+    /**
+     * Datos no válidos: TIP sin formato, Unidad inexistente, sin Prácticas o repetidas, fecha inexistente, futura, de julio/agosto o fuera de la Actividad, Actividad futura
+     */
+    400: ErrorDeAltaDto;
+    /**
+     * El registro ya existe
+     */
+    409: ConflictoDeAltaDto;
+};
+
+export type AgentesManualesCrearError = AgentesManualesCrearErrors[keyof AgentesManualesCrearErrors];
+
+export type AgentesManualesCrearResponses = {
+    201: FichaAgenteDto;
+};
+
+export type AgentesManualesCrearResponse = AgentesManualesCrearResponses[keyof AgentesManualesCrearResponses];
+
+export type BajasListarData = {
+    body?: never;
+    path: {
+        /**
+         * Se normaliza antes de buscar
+         */
+        tip: string;
+    };
+    query?: never;
+    url: '/api/v1/agentes/{tip}/bajas';
+};
+
+export type BajasListarErrors = {
+    /**
+     * No hay ningún Agente con ese TIP
+     */
+    404: unknown;
+};
+
+export type BajasListarResponses = {
+    200: Array<BajaDto>;
+};
+
+export type BajasListarResponse = BajasListarResponses[keyof BajasListarResponses];
+
+export type BajasCrearData = {
+    body: PeriodoDeBajaDto;
+    path: {
+        /**
+         * Se normaliza antes de buscar
+         */
+        tip: string;
+    };
+    query?: never;
+    url: '/api/v1/agentes/{tip}/bajas';
+};
+
+export type BajasCrearErrors = {
+    /**
+     * Una fecha no es válida o hasta es anterior a desde
+     */
+    400: unknown;
+    /**
+     * No hay ningún Agente con ese TIP
+     */
+    404: unknown;
+};
+
+export type BajasCrearResponses = {
+    201: BajaDto;
+};
+
+export type BajasCrearResponse = BajasCrearResponses[keyof BajasCrearResponses];
+
+export type BajasBorrarData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/v1/bajas/{id}';
+};
+
+export type BajasBorrarErrors = {
+    /**
+     * La Baja no existe
+     */
+    404: unknown;
+};
+
+export type BajasBorrarResponses = {
+    /**
+     * Quitada
+     */
+    204: void;
+};
+
+export type BajasBorrarResponse = BajasBorrarResponses[keyof BajasBorrarResponses];
+
+export type BajasModificarData = {
+    body: PeriodoDeBajaDto;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/v1/bajas/{id}';
+};
+
+export type BajasModificarErrors = {
+    /**
+     * Una fecha no es válida o hasta es anterior a desde
+     */
+    400: unknown;
+    /**
+     * La Baja no existe
+     */
+    404: unknown;
+};
+
+export type BajasModificarResponses = {
+    200: BajaDto;
+};
+
+export type BajasModificarResponse = BajasModificarResponses[keyof BajasModificarResponses];
+
+export type AgentesBorradosListarData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/agentes-borrados';
+};
+
+export type AgentesBorradosListarResponses = {
+    200: Array<AgenteBorradoDto>;
+};
+
+export type AgentesBorradosListarResponse = AgentesBorradosListarResponses[keyof AgentesBorradosListarResponses];
+
+export type AgentesBorradosRecuperarData = {
+    body?: never;
+    path: {
+        /**
+         * Se normaliza antes de buscar
+         */
+        tip: string;
+    };
+    query?: never;
+    url: '/api/v1/agentes-borrados/{tip}/recuperar';
+};
+
+export type AgentesBorradosRecuperarErrors = {
+    /**
+     * No hay ningún Agente borrado con ese TIP
+     */
+    404: unknown;
+};
+
+export type AgentesBorradosRecuperarResponses = {
+    /**
+     * Recuperado
+     */
+    204: void;
+};
+
+export type AgentesBorradosRecuperarResponse = AgentesBorradosRecuperarResponses[keyof AgentesBorradosRecuperarResponses];
+
+export type SesionesAnadirData = {
+    body: SesionManualDto;
+    path: {
+        /**
+         * Se normaliza antes de buscar
+         */
+        tip: string;
+    };
+    query?: never;
+    url: '/api/v1/agentes/{tip}/sesiones';
+};
+
+export type SesionesAnadirErrors = {
+    /**
+     * La fecha no cae en ninguna Actividad o no es válida
+     */
+    400: unknown;
+    /**
+     * No hay ningún Agente con ese TIP
+     */
+    404: unknown;
+    /**
+     * El Agente ya tiene esa Sesión (misma fecha y Práctica)
+     */
+    409: unknown;
+};
+
+export type SesionesAnadirResponses = {
+    201: SesionDeFichaDto;
+};
+
+export type SesionesAnadirResponse = SesionesAnadirResponses[keyof SesionesAnadirResponses];
+
+export type SesionesEliminarData = {
+    body?: never;
+    path: {
+        /**
+         * Se normaliza antes de buscar
+         */
+        tip: string;
+        id: number;
+    };
+    query?: never;
+    url: '/api/v1/agentes/{tip}/sesiones/{id}';
+};
+
+export type SesionesEliminarErrors = {
+    /**
+     * El Agente no existe o no tiene esa Sesión
+     */
+    404: unknown;
+};
+
+export type SesionesEliminarResponses = {
+    /**
+     * Eliminada
+     */
+    204: void;
+};
+
+export type SesionesEliminarResponse = SesionesEliminarResponses[keyof SesionesEliminarResponses];
+
+export type SesionesModificarData = {
+    body: SesionManualDto;
+    path: {
+        /**
+         * Se normaliza antes de buscar
+         */
+        tip: string;
+        id: number;
+    };
+    query?: never;
+    url: '/api/v1/agentes/{tip}/sesiones/{id}';
+};
+
+export type SesionesModificarErrors = {
+    /**
+     * La fecha no cae en ninguna Actividad o no es válida
+     */
+    400: unknown;
+    /**
+     * El Agente no existe o no tiene esa Sesión
+     */
+    404: unknown;
+    /**
+     * El Agente ya tiene esa Sesión (misma fecha y Práctica)
+     */
+    409: unknown;
+};
+
+export type SesionesModificarResponses = {
+    200: SesionDeFichaDto;
+};
+
+export type SesionesModificarResponse = SesionesModificarResponses[keyof SesionesModificarResponses];
+
+export type SesionesRecuperarData = {
+    body?: never;
+    path: {
+        /**
+         * Se normaliza antes de buscar
+         */
+        tip: string;
+        id: number;
+    };
+    query?: never;
+    url: '/api/v1/agentes/{tip}/sesiones-eliminadas/{id}/recuperar';
+};
+
+export type SesionesRecuperarErrors = {
+    /**
+     * El Agente no existe o no tiene esa Sesión eliminada
+     */
+    404: unknown;
+};
+
+export type SesionesRecuperarResponses = {
+    /**
+     * Recuperada
+     */
+    204: void;
+};
+
+export type SesionesRecuperarResponse = SesionesRecuperarResponses[keyof SesionesRecuperarResponses];
+
+export type SinSesionesListarData = {
+    body?: never;
+    path: {
+        anio: number;
+        numero: 1 | 2;
+    };
+    query?: {
+        /**
+         * Página, desde 1
+         */
+        pagina?: number;
+        /**
+         * Elementos por página
+         */
+        porPagina?: number;
+        /**
+         * Código de la Unidad actual del Agente
+         */
+        unidad?: string;
+    };
+    url: '/api/v1/actividades/{anio}/{numero}/sin-sesiones';
+};
+
+export type SinSesionesListarErrors = {
+    /**
+     * La Actividad no existe o un filtro no es válido
+     */
+    400: unknown;
+};
+
+export type SinSesionesListarResponses = {
+    200: SinSesionesDto;
+};
+
+export type SinSesionesListarResponse = SinSesionesListarResponses[keyof SinSesionesListarResponses];
+
+export type EquivalenciasListarData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/equivalencias';
+};
+
+export type EquivalenciasListarResponses = {
+    200: Array<EquivalenciaTipDto>;
+};
+
+export type EquivalenciasListarResponse = EquivalenciasListarResponses[keyof EquivalenciasListarResponses];
+
+export type EquivalenciasListarRevisadosData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/equivalencias/revisados';
+};
+
+export type EquivalenciasListarRevisadosResponses = {
+    200: Array<TipDudosoRevisadoDto>;
+};
+
+export type EquivalenciasListarRevisadosResponse = EquivalenciasListarRevisadosResponses[keyof EquivalenciasListarRevisadosResponses];
+
+export type EquivalenciasBorrarRevisadoData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/v1/equivalencias/revisados/{id}';
+};
+
+export type EquivalenciasBorrarRevisadoErrors = {
+    /**
+     * No existe
+     */
+    404: unknown;
+};
+
+export type EquivalenciasBorrarRevisadoResponses = {
+    /**
+     * Borrado
+     */
+    204: void;
+};
+
+export type EquivalenciasBorrarRevisadoResponse = EquivalenciasBorrarRevisadoResponses[keyof EquivalenciasBorrarRevisadoResponses];
+
+export type EquivalenciasBorrarData = {
+    body?: never;
+    path: {
+        tipErroneo: string;
+    };
+    query?: never;
+    url: '/api/v1/equivalencias/{tipErroneo}';
+};
+
+export type EquivalenciasBorrarErrors = {
+    /**
+     * No existe
+     */
+    404: unknown;
+};
+
+export type EquivalenciasBorrarResponses = {
+    /**
+     * Borrada
+     */
+    204: void;
+};
+
+export type EquivalenciasBorrarResponse = EquivalenciasBorrarResponses[keyof EquivalenciasBorrarResponses];
+
+export type UnidadesListarData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/unidades';
+};
+
+export type UnidadesListarResponses = {
+    200: Array<UnidadConCifrasDto>;
+};
+
+export type UnidadesListarResponse = UnidadesListarResponses[keyof UnidadesListarResponses];
+
+export type UnidadesCorregirData = {
+    body: CorregirUnidadDto;
+    path: {
+        codigo: string;
+    };
+    query?: never;
+    url: '/api/v1/unidades/{codigo}';
+};
+
+export type UnidadesCorregirErrors = {
+    /**
+     * Cifra no válida
+     */
+    400: unknown;
+    /**
+     * No existe
+     */
+    404: unknown;
+};
+
+export type UnidadesCorregirResponses = {
+    200: UnidadConCifrasDto;
+};
+
+export type UnidadesCorregirResponse = UnidadesCorregirResponses[keyof UnidadesCorregirResponses];
+
+export type UnidadesVolverAlExcelData = {
+    body?: never;
+    path: {
+        codigo: string;
+        cifra: CifraDeUnidad;
+    };
+    query?: never;
+    url: '/api/v1/unidades/{codigo}/correcciones/{cifra}';
+};
+
+export type UnidadesVolverAlExcelErrors = {
+    /**
+     * Cifra no válida
+     */
+    400: unknown;
+    /**
+     * No existe
+     */
+    404: unknown;
+};
+
+export type UnidadesVolverAlExcelResponses = {
+    200: UnidadConCifrasDto;
+};
+
+export type UnidadesVolverAlExcelResponse = UnidadesVolverAlExcelResponses[keyof UnidadesVolverAlExcelResponses];
+
+export type ExcelCompletoDescargarData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/excel-completo.xlsx';
+};
+
+export type ExcelCompletoDescargarResponses = {
+    /**
+     * Libro .xlsx con el estado actual
+     */
+    200: Blob | File;
+};
+
+export type ExcelCompletoDescargarResponse = ExcelCompletoDescargarResponses[keyof ExcelCompletoDescargarResponses];

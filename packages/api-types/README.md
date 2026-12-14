@@ -7,5 +7,5 @@ y opciones de React Query.
   `pnpm generate`.
 - `index.ts` (editado a mano) reexporta lo generado.
 - Por cada ruta aparecen `<controller><Método>Options` (consultas) y `…Mutation` (escrituras), p. ej.
-  `usersFindAllOptions()` o `authLoginMutation()`.
+  `healthCheckOptions()`.
 - En Turborepo su `build` regenera siempre y nunca se cachea.

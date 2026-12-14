@@ -1,29 +1,31 @@
 import { healthCheckOptions } from "@patio-tiro/api-types";
-import { Card } from "@patio-tiro/ui";
 import { useQuery } from "@tanstack/react-query";
-import { useSession } from "../features/session";
+import { EstadoActividad } from "../features/estado-actividad";
+import { ExportarExcelCompleto } from "../features/excel-completo";
+import { ImportarLibro, UltimaImportacion } from "../features/importacion";
 
 export function HomePage() {
-  const session = useSession();
   const health = useQuery(healthCheckOptions());
-
-  const status = health.isLoading
-    ? "Comprobando…"
-    : health.data?.database === "up"
-      ? "Backend y base de datos funcionando"
-      : "No se puede conectar con el backend";
+  const servidorCaido = !health.isLoading && health.data?.database !== "up";
 
   return (
-    <Card className="mx-auto w-full max-w-md">
-      <h1 className="text-xl font-semibold">
-        {session.user ? `Hola, ${session.user.name}` : "Bienvenida"}
-      </h1>
-      <p className="mt-2 text-sm text-muted">
-        Punto de partida de la app. Se puede usar sin cuenta; entrar es opcional.
-      </p>
-      <p className="mt-6 text-sm" data-testid="health">
-        {status}
-      </p>
-    </Card>
+    <div className="flex w-full max-w-5xl flex-col gap-6">
+      {servidorCaido && (
+        <p role="alert" className="rounded-control border border-danger p-3 text-sm text-danger">
+          No se puede conectar con el backend. Cierra la app y vuelve a abrirla con iniciar.bat.
+        </p>
+      )}
+
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h1>Ejercicios de patio y tiro de UPROSE</h1>
+          <UltimaImportacion />
+        </div>
+        <ImportarLibro />
+        <ExportarExcelCompleto />
+      </div>
+
+      <EstadoActividad />
+    </div>
   );
 }

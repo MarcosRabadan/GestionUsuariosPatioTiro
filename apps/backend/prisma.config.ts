@@ -14,8 +14,4 @@ try {
   // `.env` es opcional.
 }
 
-export default defineConfig({
-  migrations: {
-    seed: "ts-node --transpile-only --project tsconfig.json prisma/seed.ts",
-  },
-});
+export default defineConfig({});

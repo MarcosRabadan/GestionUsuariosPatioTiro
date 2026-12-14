@@ -1,0 +1,5 @@
+-- CreateTable
+CREATE TABLE "Descarte" (
+    "tip" TEXT NOT NULL PRIMARY KEY,
+    "fecha" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

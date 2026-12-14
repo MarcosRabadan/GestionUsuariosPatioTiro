@@ -15,5 +15,4 @@ globalThis.Request = TestRequest;
 
 afterEach(() => {
   cleanup();
-  window.localStorage.clear();
 });

@@ -1,25 +1,197 @@
 // Modelo de datos. Añade aquí tus modelos y ejecuta `pnpm db:migrate`.
+// SQLite: toda la base de datos vive en un único archivo (ver DATABASE_URL en .env.example).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  User
-  Admin
+// Los nombres son los de CONTEXT.md. La Actividad no es una tabla: sale de la fecha y se guarda
+// en cada Sesión (año y número) para poder consultarla.
+
+/// Persona que tiene que hacer las Prácticas. Se identifica por su TIP normalizado.
+model Agente {
+  id        Int      @id @default(autoincrement())
+  /// En mayúsculas y sin guiones ni espacios.
+  tip       String   @unique
+  /// Apellidos, nombre y Empleo que valen: los del Excel (los de su Sesión más reciente) o, si
+  /// la persona los ha corregido a mano («Editar datos»), los corregidos.
+  apellidos      String
+  nombre         String
+  empleo         String
+  /// Valor del Excel de un campo corregido a mano; `null` si no está corregido. Mientras exista,
+  /// la importación solo actualiza este y no el campo que vale (`src/agentes/datos-editados.ts`).
+  apellidosExcel String?
+  nombreExcel    String?
+  empleoExcel    String?
+  sesiones       Sesion[]
 }
 
-model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  name         String
-  passwordHash String
-  role         Role     @default(User)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+/// Baja: periodo, con fecha desde y fecha hasta opcional, en el que un Agente no tiene que hacer
+/// las prácticas. Afecta a las Actividades con las que se solapa (`src/bajas/baja.ts`). Va por
+/// TIP y no por Agente, como las Equivalencias: ninguna importación la toca. Sustituye al Descarte.
+model Baja {
+  id    Int     @id @default(autoincrement())
+  /// TIP normalizado del Agente.
+  tip   String
+  /// AAAA-MM-DD, incluida.
+  desde String
+  /// AAAA-MM-DD, incluida; `null` si no tiene fecha de fin.
+  hasta String?
+
+  @@index([tip])
+}
+
+/// Destino de un Agente. Los alias con los que aparece en el Excel viven en el código.
+model Unidad {
+  /// Código canónico sin tildes (NUS, CINOLOGICO, I.ARMAS…).
+  codigo             String   @id
+  nombre             String
+  burocratica        Boolean  @default(false)
+  /// CODIGO, Catálogo y Presentes según la tabla del último Cuadrante importado: los valores
+  /// del Excel. La importación solo actualiza estos.
+  codigoCuadrante    String?
+  catalogo           Int?
+  presentes          Int?
+  /// Catálogo y Presentes corregidos a mano. Si existen mandan sobre los del Excel y ninguna
+  /// importación los toca. El valor que vale sale de `cifrasQueValen` (src/unidades/cifras.ts).
+  catalogoCorregido  Int?
+  presentesCorregido Int?
+  sesiones           Sesion[]
+}
+
+/// Asistencia de un Agente a una Práctica en una fecha, en una Unidad.
+/// Cada importación confirmada sustituye todas las de origen EXCEL; las MANUAL no las toca.
+model Sesion {
+  id              Int    @id @default(autoincrement())
+  agenteId        Int
+  agente          Agente @relation(fields: [agenteId], references: [id], onDelete: Cascade)
+  /// AAAA-MM-DD, o AAAA-MM (solo el mes) si sale del Anexo de Extensible y no dice el día.
+  fecha           String
+  /// TIRO, PATIO o EXTENSIBLE.
+  practica        String
+  unidadCodigo    String
+  unidad          Unidad @relation(fields: [unidadCodigo], references: [codigo])
+  actividadAnio   Int
+  actividadNumero Int
+  /// EXCEL (sale de un Registro de Unidad o del Anexo de Extensible) o MANUAL (Sesión manual, añadida desde la app).
+  origen          String  @default("EXCEL")
+  /// Pestaña y fila del Excel de donde sale; `null` en una Sesión manual.
+  pestana         String?
+  fila            Int?
+
+  @@index([actividadAnio, actividadNumero])
+  @@index([agenteId])
+}
+
+/// Sesión eliminada: la persona la ha quitado a mano. Se reconoce por TIP, fecha y Práctica, y
+/// las importaciones la filtran hasta que se recupera. Guarda lo justo para volver a crearla.
+model SesionEliminada {
+  id           Int      @id @default(autoincrement())
+  /// TIP normalizado del Agente.
+  tip          String
+  /// AAAA-MM-DD.
+  fecha        String
+  /// TIRO, PATIO o EXTENSIBLE.
+  practica     String
+  /// Unidad, origen, pestaña y fila de la Sesión que se eliminó, para recuperarla tal cual.
+  unidadCodigo String
+  origen       String
+  pestana      String?
+  fila         Int?
+  eliminada    DateTime @default(now())
+
+  @@unique([tip, fecha, practica])
+}
+
+/// Equivalencia de TIP: el TIP erróneo del Excel corresponde al TIP de un Agente. Se aplica en
+/// todas las importaciones siguientes. Las importaciones no la tocan; solo se borra a mano.
+model EquivalenciaTip {
+  tipErroneo  String   @id
+  tipCorrecto String
+  creada      DateTime @default(now())
+}
+
+/// TIP dudoso que la persona ya ha resuelto sin fusionar («son distintos» o «es el mismo
+/// Agente»), para no volver a preguntarlo. La clave identifica el caso entre importaciones.
+model TipDudosoRevisado {
+  id       Int      @id @default(autoincrement())
+  clave    String   @unique
+  /// MISMO_NOMBRE o MISMO_TIP.
+  tipo     String
+  /// DISTINTOS o MISMO_AGENTE.
+  decision String
+  tipA     String
+  nombreA  String
+  tipB     String
+  nombreB  String
+  creado   DateTime @default(now())
+}
+
+/// Un Agente convocado en el Cuadrante, o en el Anexo de Extensible, a una Práctica en una fecha,
+/// o una plaza libre. No acredita que la Sesión se haya hecho. Cada importación confirmada las
+/// sustituye todas.
+model Convocatoria {
+  id              Int     @id @default(autoincrement())
+  /// TIP normalizado del Agente; `null` si es una plaza libre. El Agente puede no existir aún.
+  tip             String?
+  apellidos       String
+  nombre          String
+  empleo          String
+  /// AAAA-MM-DD: el día de la celda con el mes y el año del título del Cuadrante. AAAA-MM (solo
+  /// el mes) si el Anexo de Extensible no dice el día.
+  fecha           String
+  /// TIRO, PATIO o EXTENSIBLE.
+  practica        String
+  /// Código de la Unidad canónica, si la fila la dice y se reconoce.
+  unidadCodigo    String?
+  actividadAnio   Int
+  actividadNumero Int
+  /// De dónde viene: CUADRANTE o ANEXO_EXTENSIBLE (las del Anexo son siempre de EXTENSIBLE).
+  origen          String  @default("CUADRANTE")
+  pestana         String
+  fila            Int
+
+  @@index([actividadAnio, actividadNumero])
+  @@index([tip])
+}
+
+/// Cada importación confirmada del Excel mensual.
+model Importacion {
+  id            Int      @id @default(autoincrement())
+  fecha         DateTime @default(now())
+  nombreFichero String
+  sesiones      Int
+  /// Solo en la última importación (las anteriores lo dejan a `null`): el libro ya interpretado,
+  /// en JSON, lo justo para recuperar Agentes borrados. Ver `LibroGuardado`
+  /// (src/agentes-borrados/libro-guardado.ts): las Sesiones de los Registros de Unidad y las
+  /// Convocatorias del Cuadrante, con las Equivalencias de TIP que había al subirlo, antes de
+  /// quitar Agentes borrados y Sesiones eliminadas.
+  libro         String?
+}
+
+/// Agente borrado: la persona lo ha quitado porque no debería estar. Su fila de Agente, sus
+/// Sesiones y sus Convocatorias se borran, y las importaciones ignoran sus filas hasta que se
+/// recupera. Guarda lo justo para volver a crearlo: sus datos y sus Sesiones manuales (las del
+/// Excel salen del último libro importado al recuperarlo).
+model AgenteBorrado {
+  /// TIP normalizado (ya resuelto con las Equivalencias de TIP).
+  tip              String   @id
+  apellidos        String
+  nombre           String
+  empleo           String
+  /// Valores del Excel de los campos corregidos a mano («Editar datos»), para no perder las
+  /// correcciones al recuperarlo; `null` si el campo no estaba corregido.
+  apellidosExcel   String?
+  nombreExcel      String?
+  empleoExcel      String?
+  /// Sesiones que tenía al borrarlo, para la lista de borrados.
+  sesiones         Int
+  /// Sus Sesiones manuales, en JSON (fecha, Práctica y Unidad), para devolvérselas al recuperarlo.
+  sesionesManuales String
+  borrado          DateTime @default(now())
 }
