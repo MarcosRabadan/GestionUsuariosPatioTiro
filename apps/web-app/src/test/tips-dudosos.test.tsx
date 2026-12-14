@@ -44,14 +44,19 @@ const importacionPendiente = {
   ],
 };
 
-/** Peticiones que ha recibido el backend falso: método, ruta y cuerpo. */
+/**
+ * Peticiones que ha recibido el backend falso: método, ruta y cuerpo. El cuerpo de la subida del
+ * Excel no se lee: en Node 22 leer un multipart con un `File` de jsdom no termina nunca.
+ */
 async function peticiones(): Promise<{ method: string; path: string; body: string }[]> {
   const fetch = client.getConfig().fetch as unknown as Mock<(input: Request) => Promise<Response>>;
   return Promise.all(
     fetch.mock.calls.map(async ([request]) => ({
       method: request.method,
       path: new URL(request.url).pathname.replace(/^\/api\/v1/, ""),
-      body: await request.clone().text(),
+      body: request.headers.get("content-type")?.startsWith("multipart/form-data")
+        ? ""
+        : await request.clone().text(),
     })),
   );
 }
