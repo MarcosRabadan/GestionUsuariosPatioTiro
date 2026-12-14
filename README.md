@@ -34,7 +34,7 @@ La base de datos es el archivo `apps/backend/data/patio-tiro.db`. Se crea solo l
 
 ## Desarrollo
 
-Requisitos: Node 20+ y pnpm 10.
+Requisitos: Node 22+ y pnpm 10.
 
 ```bash
 pnpm local   # instala, crea .env.local, aplica migraciones, genera el cliente y arranca en modo desarrollo

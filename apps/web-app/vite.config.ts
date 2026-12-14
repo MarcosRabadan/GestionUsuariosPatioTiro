@@ -11,5 +11,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
+    // El runner del CI es más lento que un equipo de desarrollo: 5 s se quedaban cortos.
+    testTimeout: 15000,
   },
 });

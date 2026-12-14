@@ -10,7 +10,7 @@ La app la usa una sola persona en su equipo (ADR 0001): SQLite en un único arch
 
 ## Requisitos locales
 
-- Node 20+ y pnpm 10.
+- Node 22+ y pnpm 10.
 - `apps/backend/.env.local` (`pnpm env:init` lo crea desde `.env.example`). Nunca se sube un `.env`.
 - La base de datos es el archivo `apps/backend/data/patio-tiro.db` (ignorado por git). Copia de seguridad = copiar el archivo.
 - Arranque para la persona que la usa: doble clic en `iniciar.bat` (compila si hace falta, aplica migraciones, arranca y abre http://127.0.0.1:4000). Ver [README.md](README.md).

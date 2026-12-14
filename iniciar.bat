@@ -10,7 +10,7 @@ set "URL=http://127.0.0.1:4000"
 
 where node >nul 2>nul
 if errorlevel 1 (
-  echo No se encuentra Node. Instala Node 20 o superior desde https://nodejs.org y vuelve a abrir este archivo.
+  echo No se encuentra Node. Instala Node 22 o superior desde https://nodejs.org y vuelve a abrir este archivo.
   pause
   exit /b 1
 )
