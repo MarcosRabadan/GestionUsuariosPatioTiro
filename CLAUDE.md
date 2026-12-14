@@ -14,6 +14,7 @@ La app la usa una sola persona en su equipo (ADR 0001): SQLite en un único arch
 - `apps/backend/.env.local` (`pnpm env:init` lo crea desde `.env.example`). Nunca se sube un `.env`.
 - La base de datos es el archivo `apps/backend/data/patio-tiro.db` (ignorado por git). Copia de seguridad = copiar el archivo.
 - Arranque para la persona que la usa: doble clic en `iniciar.bat` (compila si hace falta, aplica migraciones, arranca y abre http://127.0.0.1:4000). Ver [README.md](README.md).
+- Instalación y actualización en su equipo: `instalar.bat` descarga `main` de GitHub en `%LOCALAPPDATA%\PatioTiro` sin tocar `apps/backend/data` ni `.env.local`, y crea los accesos del escritorio (icono `patio-tiro.ico`). Lo que se fusiona en `main` le llega al actualizar.
 
 ## Comandos
 
