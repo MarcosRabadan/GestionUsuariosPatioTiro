@@ -7,9 +7,21 @@ La usa una sola persona en su propio equipo: no hace falta identificarse, la bas
 SQLite y todo corre en un solo proceso (el backend sirve también la web). Ver
 el ADR 0001 en [docs/adr/](docs/adr/).
 
+## Instalar en el equipo de quien la usa
+
+Pásale el archivo **`instalar.bat`** (adjunto o en un USB). Con un doble clic:
+
+- instala Node si falta (con `winget`; puede pedir permiso una vez),
+- descarga la última versión de `main` en `%LOCALAPPDATA%\PatioTiro`, instala y compila,
+- crea en el escritorio **«Patio y Tiro»** (abre la app) y **«Actualizar Patio y Tiro»**.
+
+**Actualizar**: con la app cerrada, doble clic en «Actualizar Patio y Tiro». Descarga lo último de
+`main` y conserva los datos; antes guarda una copia de la base de datos en
+`apps\backend\data\copias`.
+
 ## Arrancar
 
-Requisito: [Node](https://nodejs.org) 20 o superior. Nada más.
+Requisito: [Node](https://nodejs.org) 22 o superior. Nada más.
 
 Doble clic en **`iniciar.bat`**. La primera vez instala las dependencias; después compila lo que
 haya cambiado, aplica las migraciones a la base de datos, arranca el servidor y abre el navegador
