@@ -3,7 +3,6 @@ import { resolve } from "node:path";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
-import { ThrottlerModule } from "@nestjs/throttler";
 import { PrismaModule } from "./prisma/prisma.module";
 import { PublicApiModule } from "./public-api.module";
 import { API_PREFIX, buildOpenApiDocument } from "./swagger";
@@ -13,7 +12,6 @@ import { API_PREFIX, buildOpenApiDocument } from "./swagger";
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
-    ThrottlerModule.forRoot([]),
     PrismaModule,
     PublicApiModule,
   ],

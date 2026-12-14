@@ -1,13 +1,7 @@
 import { client } from "@patio-tiro/api-types";
-import { tokenStore } from "../../features/session/utils/token-store";
 
-// Configura el cliente generado una sola vez: URL del backend y token de la sesión.
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+// Configura el cliente generado una sola vez. El backend sirve la web desde el mismo puerto,
+// así que la API está en el mismo origen (en desarrollo, Vite la redirige al puerto 4000).
+const API_URL = import.meta.env.VITE_API_URL ?? window.location.origin;
 
 client.setConfig({ baseUrl: API_URL });
-
-client.interceptors.request.use((request) => {
-  const token = tokenStore.get();
-  if (token) request.headers.set("Authorization", `Bearer ${token}`);
-  return request;
-});

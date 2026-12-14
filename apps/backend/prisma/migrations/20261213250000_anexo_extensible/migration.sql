@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Convocatoria" ADD COLUMN "origen" TEXT NOT NULL DEFAULT 'CUADRANTE';

@@ -1,80 +1,6 @@
 {
   "openapi": "3.0.0",
   "paths": {
-    "/api/v1/auth/register": {
-      "post": {
-        "operationId": "Auth_register",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RegisterDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthTokenDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "El email ya está registrado"
-          },
-          "429": {
-            "description": "Demasiados intentos"
-          }
-        },
-        "tags": [
-          "auth"
-        ]
-      }
-    },
-    "/api/v1/auth/login": {
-      "post": {
-        "operationId": "Auth_login",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthTokenDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Email o contraseña incorrectos"
-          },
-          "429": {
-            "description": "Demasiados intentos"
-          }
-        },
-        "tags": [
-          "auth"
-        ]
-      }
-    },
     "/api/v1/health": {
       "get": {
         "operationId": "Health_check",
@@ -96,112 +22,43 @@
         ]
       }
     },
-    "/api/v1/me": {
-      "get": {
-        "operationId": "Users_me",
+    "/api/v1/importaciones": {
+      "post": {
+        "operationId": "Importaciones_subir",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SubirImportacionDto"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {
+          "201": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserDto"
+                  "$ref": "#/components/schemas/ImportacionPendienteDto"
                 }
               }
             }
           },
-          "401": {
-            "description": "Sin sesión"
+          "400": {
+            "description": "Falta el fichero o no se puede leer"
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "users"
+          "importaciones"
         ]
       }
     },
-    "/api/v1/users": {
-      "get": {
-        "operationId": "Users_findAll",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserDto"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Sin sesión"
-          },
-          "403": {
-            "description": "Solo Admin"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "users"
-        ]
-      }
-    },
-    "/api/v1/users/{id}": {
-      "get": {
-        "operationId": "Users_findOne",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Sin sesión"
-          },
-          "404": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "users"
-        ]
-      },
-      "patch": {
-        "operationId": "Users_update",
+    "/api/v1/importaciones/{id}/confirmar": {
+      "post": {
+        "operationId": "Importaciones_confirmar",
         "parameters": [
           {
             "name": "id",
@@ -213,44 +70,41 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateUserDto"
+                "$ref": "#/components/schemas/ConfirmarImportacionDto"
               }
             }
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserDto"
+                  "$ref": "#/components/schemas/ImportacionDto"
                 }
               }
             }
           },
-          "401": {
-            "description": "Sin sesión"
+          "400": {
+            "description": "Alguna decisión no encaja con los TIP dudosos"
           },
           "404": {
-            "description": ""
+            "description": "No es la importación pendiente"
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "users"
+          "importaciones"
         ]
-      },
+      }
+    },
+    "/api/v1/importaciones/{id}": {
       "delete": {
-        "operationId": "Users_remove",
+        "operationId": "Importaciones_cancelar",
         "parameters": [
           {
             "name": "id",
@@ -263,28 +117,1314 @@
         ],
         "responses": {
           "204": {
-            "description": ""
-          },
-          "401": {
-            "description": "Sin sesión"
+            "description": "Descartada"
           },
           "404": {
-            "description": ""
+            "description": "No es la importación pendiente"
           }
         },
-        "security": [
+        "tags": [
+          "importaciones"
+        ]
+      }
+    },
+    "/api/v1/importaciones/ultima": {
+      "get": {
+        "operationId": "Importaciones_ultima",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UltimaImportacionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "importaciones"
+        ]
+      }
+    },
+    "/api/v1/actividades": {
+      "get": {
+        "operationId": "Actividades_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ActividadDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "actividades"
+        ]
+      }
+    },
+    "/api/v1/actividades/{anio}/{numero}/estado": {
+      "get": {
+        "operationId": "Actividades_estado",
+        "parameters": [
           {
-            "bearer": []
+            "name": "anio",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 2026,
+              "type": "number"
+            }
+          },
+          {
+            "name": "numero",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                1,
+                2
+              ],
+              "type": "number"
+            }
+          },
+          {
+            "name": "pagina",
+            "required": false,
+            "in": "query",
+            "description": "Página, desde 1",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "porPagina",
+            "required": false,
+            "in": "query",
+            "description": "Elementos por página",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "unidad",
+            "required": false,
+            "in": "query",
+            "description": "Código de la Unidad actual del Agente en la Actividad consultada",
+            "schema": {
+              "example": "NUS",
+              "type": "string"
+            }
+          },
+          {
+            "name": "soloPendientes",
+            "required": false,
+            "in": "query",
+            "description": "Solo los Agentes Pendientes",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "buscar",
+            "required": false,
+            "in": "query",
+            "description": "Apellidos, nombre o TIP; sin importar tildes ni mayúsculas",
+            "schema": {
+              "example": "garcía",
+              "type": "string"
+            }
+          },
+          {
+            "name": "hecha",
+            "required": false,
+            "in": "query",
+            "description": "Solo los Agentes que han hecho esta Práctica en la Actividad",
+            "schema": {
+              "$ref": "#/components/schemas/Practica"
+            }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoActividadDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "La Actividad no existe o un filtro no es válido"
+          }
+        },
         "tags": [
-          "users"
+          "actividades"
+        ]
+      }
+    },
+    "/api/v1/actividades/{anio}/{numero}": {
+      "delete": {
+        "operationId": "Actividades_eliminar",
+        "parameters": [
+          {
+            "name": "anio",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 2026,
+              "type": "number"
+            }
+          },
+          {
+            "name": "numero",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                1,
+                2
+              ],
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActividadEliminadaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "La Actividad no existe"
+          }
+        },
+        "tags": [
+          "actividades"
+        ]
+      }
+    },
+    "/api/v1/actividades/{anio}/total": {
+      "get": {
+        "operationId": "Actividades_anio",
+        "parameters": [
+          {
+            "name": "anio",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 2026,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pagina",
+            "required": false,
+            "in": "query",
+            "description": "Página, desde 1",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "porPagina",
+            "required": false,
+            "in": "query",
+            "description": "Elementos por página",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "unidad",
+            "required": false,
+            "in": "query",
+            "description": "Código de la Unidad actual del Agente en la Actividad consultada",
+            "schema": {
+              "example": "NUS",
+              "type": "string"
+            }
+          },
+          {
+            "name": "soloPendientes",
+            "required": false,
+            "in": "query",
+            "description": "Solo los Agentes Pendientes",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "buscar",
+            "required": false,
+            "in": "query",
+            "description": "Apellidos, nombre o TIP; sin importar tildes ni mayúsculas",
+            "schema": {
+              "example": "garcía",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnioDeActividadesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Un filtro no es válido"
+          }
+        },
+        "tags": [
+          "actividades"
+        ]
+      }
+    },
+    "/api/v1/actividades/{anio}/{numero}/pendientes.xlsx": {
+      "get": {
+        "operationId": "Actividades_pendientesXlsx",
+        "parameters": [
+          {
+            "name": "anio",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 2026,
+              "type": "number"
+            }
+          },
+          {
+            "name": "numero",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                1,
+                2
+              ],
+              "type": "number"
+            }
+          },
+          {
+            "name": "unidad",
+            "required": false,
+            "in": "query",
+            "description": "Código de la Unidad actual del Agente en la Actividad consultada",
+            "schema": {
+              "example": "NUS",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Libro .xlsx con una hoja «Pendientes»",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "La Actividad no existe o el filtro no es válido"
+          }
+        },
+        "tags": [
+          "actividades"
+        ]
+      }
+    },
+    "/api/v1/agentes/{tip}": {
+      "get": {
+        "operationId": "Agentes_ficha",
+        "parameters": [
+          {
+            "name": "tip",
+            "required": true,
+            "in": "path",
+            "description": "Se normaliza antes de buscar",
+            "schema": {
+              "example": "Z58871S",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaAgenteDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay ningún Agente con ese TIP"
+          }
+        },
+        "tags": [
+          "agentes"
+        ]
+      },
+      "patch": {
+        "operationId": "Agentes_editarDatos",
+        "parameters": [
+          {
+            "name": "tip",
+            "required": true,
+            "in": "path",
+            "description": "Se normaliza antes de buscar",
+            "schema": {
+              "example": "Z58871S",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarDatosAgenteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaAgenteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Apellidos o nombre vacíos"
+          },
+          "404": {
+            "description": "No hay ningún Agente con ese TIP"
+          }
+        },
+        "tags": [
+          "agentes"
+        ]
+      },
+      "delete": {
+        "operationId": "AgentesBorrados_borrar",
+        "parameters": [
+          {
+            "name": "tip",
+            "required": true,
+            "in": "path",
+            "description": "Se normaliza antes de buscar",
+            "schema": {
+              "example": "Z58871S",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Borrado"
+          },
+          "404": {
+            "description": "No hay ningún Agente con ese TIP"
+          }
+        },
+        "tags": [
+          "agentes-borrados"
+        ]
+      }
+    },
+    "/api/v1/agentes/{tip}/correcciones/{campo}": {
+      "delete": {
+        "operationId": "Agentes_volverAlExcel",
+        "parameters": [
+          {
+            "name": "tip",
+            "required": true,
+            "in": "path",
+            "description": "Se normaliza antes de buscar",
+            "schema": {
+              "example": "Z58871S",
+              "type": "string"
+            }
+          },
+          {
+            "name": "campo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/CampoEditableDeAgente"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaAgenteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Campo no válido"
+          },
+          "404": {
+            "description": "No hay ningún Agente con ese TIP"
+          }
+        },
+        "tags": [
+          "agentes"
+        ]
+      }
+    },
+    "/api/v1/agentes-manuales/empleos": {
+      "get": {
+        "operationId": "AgentesManuales_empleos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "agentes-manuales"
+        ]
+      }
+    },
+    "/api/v1/agentes-manuales/opciones": {
+      "get": {
+        "operationId": "AgentesManuales_opciones",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpcionesDeAltaDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "agentes-manuales"
+        ]
+      }
+    },
+    "/api/v1/agentes-manuales": {
+      "post": {
+        "operationId": "AgentesManuales_crear",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AltaAgenteManualDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaAgenteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos: TIP sin formato, Unidad inexistente, sin Prácticas o repetidas, fecha inexistente, futura, de julio/agosto o fuera de la Actividad, Actividad futura",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDeAltaDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El registro ya existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictoDeAltaDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "agentes-manuales"
+        ]
+      }
+    },
+    "/api/v1/agentes/{tip}/bajas": {
+      "get": {
+        "operationId": "Bajas_listar",
+        "parameters": [
+          {
+            "name": "tip",
+            "required": true,
+            "in": "path",
+            "description": "Se normaliza antes de buscar",
+            "schema": {
+              "example": "Z58871S",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BajaDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay ningún Agente con ese TIP"
+          }
+        },
+        "tags": [
+          "bajas"
+        ]
+      },
+      "post": {
+        "operationId": "Bajas_crear",
+        "parameters": [
+          {
+            "name": "tip",
+            "required": true,
+            "in": "path",
+            "description": "Se normaliza antes de buscar",
+            "schema": {
+              "example": "Z58871S",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeriodoDeBajaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BajaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Una fecha no es válida o hasta es anterior a desde"
+          },
+          "404": {
+            "description": "No hay ningún Agente con ese TIP"
+          }
+        },
+        "tags": [
+          "bajas"
+        ]
+      }
+    },
+    "/api/v1/bajas/{id}": {
+      "put": {
+        "operationId": "Bajas_modificar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeriodoDeBajaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BajaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Una fecha no es válida o hasta es anterior a desde"
+          },
+          "404": {
+            "description": "La Baja no existe"
+          }
+        },
+        "tags": [
+          "bajas"
+        ]
+      },
+      "delete": {
+        "operationId": "Bajas_borrar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Quitada"
+          },
+          "404": {
+            "description": "La Baja no existe"
+          }
+        },
+        "tags": [
+          "bajas"
+        ]
+      }
+    },
+    "/api/v1/agentes-borrados": {
+      "get": {
+        "operationId": "AgentesBorrados_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgenteBorradoDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "agentes-borrados"
+        ]
+      }
+    },
+    "/api/v1/agentes-borrados/{tip}/recuperar": {
+      "post": {
+        "operationId": "AgentesBorrados_recuperar",
+        "parameters": [
+          {
+            "name": "tip",
+            "required": true,
+            "in": "path",
+            "description": "Se normaliza antes de buscar",
+            "schema": {
+              "example": "Z58871S",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Recuperado"
+          },
+          "404": {
+            "description": "No hay ningún Agente borrado con ese TIP"
+          }
+        },
+        "tags": [
+          "agentes-borrados"
+        ]
+      }
+    },
+    "/api/v1/agentes/{tip}/sesiones": {
+      "post": {
+        "operationId": "Sesiones_anadir",
+        "parameters": [
+          {
+            "name": "tip",
+            "required": true,
+            "in": "path",
+            "description": "Se normaliza antes de buscar",
+            "schema": {
+              "example": "Z58871S",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SesionManualDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SesionDeFichaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "La fecha no cae en ninguna Actividad o no es válida"
+          },
+          "404": {
+            "description": "No hay ningún Agente con ese TIP"
+          },
+          "409": {
+            "description": "El Agente ya tiene esa Sesión (misma fecha y Práctica)"
+          }
+        },
+        "tags": [
+          "sesiones"
+        ]
+      }
+    },
+    "/api/v1/agentes/{tip}/sesiones/{id}": {
+      "put": {
+        "operationId": "Sesiones_modificar",
+        "parameters": [
+          {
+            "name": "tip",
+            "required": true,
+            "in": "path",
+            "description": "Se normaliza antes de buscar",
+            "schema": {
+              "example": "Z58871S",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SesionManualDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SesionDeFichaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "La fecha no cae en ninguna Actividad o no es válida"
+          },
+          "404": {
+            "description": "El Agente no existe o no tiene esa Sesión"
+          },
+          "409": {
+            "description": "El Agente ya tiene esa Sesión (misma fecha y Práctica)"
+          }
+        },
+        "tags": [
+          "sesiones"
+        ]
+      },
+      "delete": {
+        "operationId": "Sesiones_eliminar",
+        "parameters": [
+          {
+            "name": "tip",
+            "required": true,
+            "in": "path",
+            "description": "Se normaliza antes de buscar",
+            "schema": {
+              "example": "Z58871S",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminada"
+          },
+          "404": {
+            "description": "El Agente no existe o no tiene esa Sesión"
+          }
+        },
+        "tags": [
+          "sesiones"
+        ]
+      }
+    },
+    "/api/v1/agentes/{tip}/sesiones-eliminadas/{id}/recuperar": {
+      "post": {
+        "operationId": "Sesiones_recuperar",
+        "parameters": [
+          {
+            "name": "tip",
+            "required": true,
+            "in": "path",
+            "description": "Se normaliza antes de buscar",
+            "schema": {
+              "example": "Z58871S",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Recuperada"
+          },
+          "404": {
+            "description": "El Agente no existe o no tiene esa Sesión eliminada"
+          }
+        },
+        "tags": [
+          "sesiones"
+        ]
+      }
+    },
+    "/api/v1/actividades/{anio}/{numero}/sin-sesiones": {
+      "get": {
+        "operationId": "SinSesiones_listar",
+        "parameters": [
+          {
+            "name": "anio",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 2026,
+              "type": "number"
+            }
+          },
+          {
+            "name": "numero",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                1,
+                2
+              ],
+              "type": "number"
+            }
+          },
+          {
+            "name": "pagina",
+            "required": false,
+            "in": "query",
+            "description": "Página, desde 1",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "porPagina",
+            "required": false,
+            "in": "query",
+            "description": "Elementos por página",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "unidad",
+            "required": false,
+            "in": "query",
+            "description": "Código de la Unidad actual del Agente",
+            "schema": {
+              "example": "NUS",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SinSesionesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "La Actividad no existe o un filtro no es válido"
+          }
+        },
+        "tags": [
+          "sin-sesiones"
+        ]
+      }
+    },
+    "/api/v1/equivalencias": {
+      "get": {
+        "operationId": "Equivalencias_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EquivalenciaTipDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "equivalencias"
+        ]
+      }
+    },
+    "/api/v1/equivalencias/revisados": {
+      "get": {
+        "operationId": "Equivalencias_listarRevisados",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TipDudosoRevisadoDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "equivalencias"
+        ]
+      }
+    },
+    "/api/v1/equivalencias/revisados/{id}": {
+      "delete": {
+        "operationId": "Equivalencias_borrarRevisado",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Borrado"
+          },
+          "404": {
+            "description": "No existe"
+          }
+        },
+        "tags": [
+          "equivalencias"
+        ]
+      }
+    },
+    "/api/v1/equivalencias/{tipErroneo}": {
+      "delete": {
+        "operationId": "Equivalencias_borrar",
+        "parameters": [
+          {
+            "name": "tipErroneo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "F889742X",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Borrada"
+          },
+          "404": {
+            "description": "No existe"
+          }
+        },
+        "tags": [
+          "equivalencias"
+        ]
+      }
+    },
+    "/api/v1/unidades": {
+      "get": {
+        "operationId": "Unidades_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnidadConCifrasDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "unidades"
+        ]
+      }
+    },
+    "/api/v1/unidades/{codigo}": {
+      "patch": {
+        "operationId": "Unidades_corregir",
+        "parameters": [
+          {
+            "name": "codigo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "NUS",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorregirUnidadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnidadConCifrasDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cifra no válida"
+          },
+          "404": {
+            "description": "No existe"
+          }
+        },
+        "tags": [
+          "unidades"
+        ]
+      }
+    },
+    "/api/v1/unidades/{codigo}/correcciones/{cifra}": {
+      "delete": {
+        "operationId": "Unidades_volverAlExcel",
+        "parameters": [
+          {
+            "name": "codigo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "NUS",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cifra",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/CifraDeUnidad"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnidadConCifrasDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cifra no válida"
+          },
+          "404": {
+            "description": "No existe"
+          }
+        },
+        "tags": [
+          "unidades"
+        ]
+      }
+    },
+    "/api/v1/excel-completo.xlsx": {
+      "get": {
+        "operationId": "ExcelCompleto_descargar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Libro .xlsx con el estado actual",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "excel-completo"
         ]
       }
     }
   },
   "info": {
-    "title": "Patio de tiro API",
+    "title": "Patio y Tiro API",
     "description": "",
     "version": "1.0",
     "contact": {}
@@ -292,62 +1432,7 @@
   "tags": [],
   "servers": [],
   "components": {
-    "securitySchemes": {
-      "bearer": {
-        "scheme": "bearer",
-        "bearerFormat": "JWT",
-        "type": "http"
-      }
-    },
     "schemas": {
-      "RegisterDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string",
-            "minLength": 8
-          }
-        },
-        "required": [
-          "email",
-          "name",
-          "password"
-        ]
-      },
-      "AuthTokenDto": {
-        "type": "object",
-        "properties": {
-          "accessToken": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "accessToken"
-        ]
-      },
-      "LoginDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "example": "admin@example.com"
-          },
-          "password": {
-            "type": "string",
-            "example": "admin1234"
-          }
-        },
-        "required": [
-          "email",
-          "password"
-        ]
-      },
       "HealthResponseDto": {
         "type": "object",
         "properties": {
@@ -371,59 +1456,1806 @@
           "database"
         ]
       },
-      "Role": {
-        "type": "string",
-        "enum": [
-          "User",
-          "Admin"
+      "SubirImportacionDto": {
+        "type": "object",
+        "properties": {
+          "fichero": {
+            "type": "string",
+            "format": "binary",
+            "description": "Libro de Excel (.xls o .xlsx)"
+          }
+        },
+        "required": [
+          "fichero"
         ]
       },
-      "UserDto": {
+      "SesionesPorPracticaDto": {
+        "type": "object",
+        "properties": {
+          "tiro": {
+            "type": "number"
+          },
+          "patio": {
+            "type": "number"
+          },
+          "extensible": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tiro",
+          "patio",
+          "extensible"
+        ]
+      },
+      "AvisoImportacionDto": {
+        "type": "object",
+        "properties": {
+          "pestana": {
+            "type": "string",
+            "description": "Pestaña del Excel"
+          },
+          "fila": {
+            "type": "number",
+            "description": "Fila del Excel, desde 1"
+          },
+          "motivo": {
+            "type": "string",
+            "description": "Por qué no se ha tenido en cuenta"
+          }
+        },
+        "required": [
+          "pestana",
+          "fila",
+          "motivo"
+        ]
+      },
+      "MesCuadranteDto": {
+        "type": "object",
+        "properties": {
+          "mes": {
+            "type": "number",
+            "description": "1-12"
+          },
+          "anio": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "mes",
+          "anio"
+        ]
+      },
+      "TipoDeTipDudoso": {
+        "type": "string",
+        "enum": [
+          "MISMO_NOMBRE",
+          "MISMO_TIP"
+        ],
+        "description": "MISMO_NOMBRE: un nombre con dos TIP. MISMO_TIP: un TIP con dos nombres"
+      },
+      "IdentidadTipDto": {
+        "type": "object",
+        "properties": {
+          "tip": {
+            "type": "string",
+            "example": "F88742X"
+          },
+          "apellidos": {
+            "type": "string",
+            "description": "Tal como vienen la primera vez que aparecen"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "sesiones": {
+            "type": "number",
+            "description": "Sesiones del libro con este TIP y este nombre (0: solo guardado)"
+          },
+          "guardado": {
+            "type": "boolean",
+            "description": "Si ya hay un Agente guardado con este TIP"
+          }
+        },
+        "required": [
+          "tip",
+          "apellidos",
+          "nombre",
+          "sesiones",
+          "guardado"
+        ]
+      },
+      "TipDudosoDto": {
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "Identifica el caso al enviar la decisión"
           },
-          "email": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "role": {
+          "tipo": {
+            "description": "MISMO_NOMBRE: un nombre con dos TIP. MISMO_TIP: un TIP con dos nombres",
             "allOf": [
               {
-                "$ref": "#/components/schemas/Role"
+                "$ref": "#/components/schemas/TipoDeTipDudoso"
               }
             ]
           },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
+          "identidades": {
+            "description": "Siempre dos",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentidadTipDto"
+            }
           }
         },
         "required": [
           "id",
-          "email",
-          "name",
-          "role",
-          "createdAt"
+          "tipo",
+          "identidades"
         ]
       },
-      "UpdateUserDto": {
+      "IgnoradasImportacionDto": {
         "type": "object",
         "properties": {
-          "name": {
+          "agentesBorrados": {
+            "type": "number",
+            "description": "Sesiones de Agentes borrados que el Excel sigue trayendo"
+          },
+          "sesionesEliminadas": {
+            "type": "number",
+            "description": "Sesiones que la persona eliminó a mano y que el Excel sigue trayendo"
+          }
+        },
+        "required": [
+          "agentesBorrados",
+          "sesionesEliminadas"
+        ]
+      },
+      "Practica": {
+        "type": "string",
+        "enum": [
+          "TIRO",
+          "PATIO",
+          "EXTENSIBLE"
+        ]
+      },
+      "SesionCambiadaDto": {
+        "type": "object",
+        "properties": {
+          "tip": {
             "type": "string"
           },
-          "role": {
+          "apellidos": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "description": "AAAA-MM-DD"
+          },
+          "practica": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/Role"
+                "$ref": "#/components/schemas/Practica"
               }
             ]
           }
+        },
+        "required": [
+          "tip",
+          "apellidos",
+          "nombre",
+          "fecha",
+          "practica"
+        ]
+      },
+      "CambiosImportacionDto": {
+        "type": "object",
+        "properties": {
+          "anadidas": {
+            "type": "number",
+            "description": "Sesiones nuevas que no estaban guardadas"
+          },
+          "desaparecen": {
+            "type": "number",
+            "description": "Sesiones guardadas que ya no vienen (o vienen anuladas)"
+          },
+          "seMantienen": {
+            "type": "number",
+            "description": "Sesiones guardadas que siguen viniendo"
+          },
+          "sesionesQueDesaparecen": {
+            "description": "Las que desaparecen, por fecha",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SesionCambiadaDto"
+            }
+          }
+        },
+        "required": [
+          "anadidas",
+          "desaparecen",
+          "seMantienen",
+          "sesionesQueDesaparecen"
+        ]
+      },
+      "ImportacionPendienteDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identificador para confirmarla"
+          },
+          "nombreFichero": {
+            "type": "string"
+          },
+          "sesiones": {
+            "type": "number",
+            "description": "Sesiones que se han leído"
+          },
+          "agentes": {
+            "type": "number",
+            "description": "Agentes distintos en esas Sesiones"
+          },
+          "porPractica": {
+            "$ref": "#/components/schemas/SesionesPorPracticaDto"
+          },
+          "registrosDeUnidad": {
+            "description": "Pestañas leídas como Registro de Unidad",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "avisos": {
+            "description": "Filas con TIP que no se han tenido en cuenta",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvisoImportacionDto"
+            }
+          },
+          "cuadrante": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pestaña leída como Cuadrante, o null si el libro no lo trae"
+          },
+          "mesCuadrante": {
+            "nullable": true,
+            "description": "Mes y año del Cuadrante, o null si no los trae o no hay Cuadrante",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MesCuadranteDto"
+              }
+            ]
+          },
+          "convocatorias": {
+            "type": "number",
+            "description": "Agentes convocados en el Cuadrante"
+          },
+          "plazasLibres": {
+            "type": "number",
+            "description": "Plazas libres del Cuadrante (filas sin Agente)"
+          },
+          "anexoExtensible": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pestaña leída como Anexo de Extensible, o null si el libro no la trae"
+          },
+          "convocadosExtensible": {
+            "type": "number",
+            "description": "Convocados a Extensible en el Anexo de Extensible"
+          },
+          "plazasLibresExtensible": {
+            "type": "number",
+            "description": "Plazas libres del Anexo de Extensible (filas sin Agente)"
+          },
+          "tipsDudosos": {
+            "description": "Casos en los que dos TIP podrían ser el mismo Agente, aún sin decidir",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TipDudosoDto"
+            }
+          },
+          "ignoradas": {
+            "$ref": "#/components/schemas/IgnoradasImportacionDto"
+          },
+          "cambios": {
+            "$ref": "#/components/schemas/CambiosImportacionDto"
+          }
+        },
+        "required": [
+          "id",
+          "nombreFichero",
+          "sesiones",
+          "agentes",
+          "porPractica",
+          "registrosDeUnidad",
+          "avisos",
+          "cuadrante",
+          "mesCuadrante",
+          "convocatorias",
+          "plazasLibres",
+          "anexoExtensible",
+          "convocadosExtensible",
+          "plazasLibresExtensible",
+          "tipsDudosos",
+          "ignoradas",
+          "cambios"
+        ]
+      },
+      "DecisionDeTipDudoso": {
+        "type": "string",
+        "enum": [
+          "FUSIONAR",
+          "DISTINTOS",
+          "MISMO_AGENTE"
+        ]
+      },
+      "DecisionTipDudosoDto": {
+        "type": "object",
+        "properties": {
+          "caso": {
+            "type": "string",
+            "description": "`id` del caso dudoso"
+          },
+          "decision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DecisionDeTipDudoso"
+              }
+            ]
+          },
+          "tipCorrecto": {
+            "type": "string",
+            "description": "Con FUSIONAR: el TIP que se queda"
+          }
+        },
+        "required": [
+          "caso",
+          "decision"
+        ]
+      },
+      "ConfirmarImportacionDto": {
+        "type": "object",
+        "properties": {
+          "decisiones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DecisionTipDudosoDto"
+            }
+          }
         }
+      },
+      "ImportacionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nombreFichero": {
+            "type": "string"
+          },
+          "sesiones": {
+            "type": "number",
+            "description": "Sesiones guardadas"
+          },
+          "equivalenciasCreadas": {
+            "type": "number",
+            "description": "Equivalencias de TIP creadas al confirmar"
+          }
+        },
+        "required": [
+          "id",
+          "fecha",
+          "nombreFichero",
+          "sesiones",
+          "equivalenciasCreadas"
+        ]
+      },
+      "ImportacionGuardadaDto": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nombreFichero": {
+            "type": "string"
+          },
+          "sesiones": {
+            "type": "number",
+            "description": "Sesiones guardadas"
+          }
+        },
+        "required": [
+          "fecha",
+          "nombreFichero",
+          "sesiones"
+        ]
+      },
+      "UltimaImportacionDto": {
+        "type": "object",
+        "properties": {
+          "importacion": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportacionGuardadaDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "importacion"
+        ]
+      },
+      "ActividadDto": {
+        "type": "object",
+        "properties": {
+          "anio": {
+            "type": "number",
+            "example": 2026
+          },
+          "numero": {
+            "type": "number",
+            "enum": [
+              1,
+              2
+            ],
+            "example": 2
+          },
+          "nombre": {
+            "type": "string",
+            "example": "2ª Actividad 2026"
+          }
+        },
+        "required": [
+          "anio",
+          "numero",
+          "nombre"
+        ]
+      },
+      "UnidadDto": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "example": "CINOLOGICO"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "CINOLÓGICO"
+          },
+          "burocratica": {
+            "type": "boolean",
+            "description": "Si es Burocrática (su única Práctica obligatoria es el tiro)"
+          }
+        },
+        "required": [
+          "codigo",
+          "nombre",
+          "burocratica"
+        ]
+      },
+      "TotalUnidadDto": {
+        "type": "object",
+        "properties": {
+          "unidad": {
+            "$ref": "#/components/schemas/UnidadDto"
+          },
+          "cumplen": {
+            "type": "number",
+            "description": "Agentes de la Unidad que cumplen en la Actividad, sin contar a los que están de baja"
+          },
+          "presentes": {
+            "type": "number",
+            "nullable": true,
+            "description": "Agentes en activo, según el último Cuadrante"
+          },
+          "catalogo": {
+            "type": "number",
+            "nullable": true,
+            "description": "Puestos, según el último Cuadrante"
+          }
+        },
+        "required": [
+          "unidad",
+          "cumplen",
+          "presentes",
+          "catalogo"
+        ]
+      },
+      "PracticaObligatoria": {
+        "type": "string",
+        "enum": [
+          "TIRO",
+          "PATIO"
+        ],
+        "description": "Prácticas obligatorias que le faltan (el Extensible no cuenta). Vacío si cumple"
+      },
+      "ConvocadoDto": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "example": "2027-01-12"
+          },
+          "practica": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticaObligatoria"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fecha",
+          "practica"
+        ]
+      },
+      "EstadoAgenteDto": {
+        "type": "object",
+        "properties": {
+          "tip": {
+            "type": "string",
+            "example": "Z58871S"
+          },
+          "apellidos": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "empleo": {
+            "type": "string",
+            "description": "Empleo tal como viene en el Excel"
+          },
+          "unidad": {
+            "description": "Unidad actual en la Actividad: la de su Sesión más reciente dentro de ella",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UnidadDto"
+              }
+            ]
+          },
+          "tiro": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-30",
+            "description": "Fecha del tiro en la Actividad"
+          },
+          "patio": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-02",
+            "description": "Fecha del patio en la Actividad"
+          },
+          "extensible": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-04",
+            "description": "Fecha del Extensible en la Actividad. No cuenta para cumplir"
+          },
+          "faltan": {
+            "type": "array",
+            "description": "Prácticas obligatorias que le faltan (el Extensible no cuenta). Vacío si cumple",
+            "items": {
+              "$ref": "#/components/schemas/PracticaObligatoria"
+            }
+          },
+          "cumple": {
+            "type": "boolean",
+            "description": "Si ha hecho todas sus Prácticas obligatorias; si no, y no está de baja, es Pendiente"
+          },
+          "deBaja": {
+            "type": "boolean",
+            "description": "Si tiene una Baja que afecta a la Actividad: no es Pendiente aunque le falte algo y no cuenta en las cifras"
+          },
+          "convocatorias": {
+            "description": "Convocatorias del Cuadrante en la Actividad a Prácticas que le faltan. No son Sesiones hechas",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConvocadoDto"
+            }
+          },
+          "convocadoAExtensible": {
+            "example": [
+              "2027-01-15"
+            ],
+            "description": "Fechas en las que está convocado a Extensible en la Actividad (Anexo de Extensible), aunque cumpla",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "tip",
+          "apellidos",
+          "nombre",
+          "empleo",
+          "unidad",
+          "tiro",
+          "patio",
+          "extensible",
+          "faltan",
+          "cumple",
+          "deBaja",
+          "convocatorias",
+          "convocadoAExtensible"
+        ]
+      },
+      "EstadoActividadDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 132,
+            "description": "Elementos de la lista filtrada, en todas las páginas"
+          },
+          "pagina": {
+            "type": "number",
+            "example": 1,
+            "description": "Página devuelta, desde 1"
+          },
+          "porPagina": {
+            "type": "number",
+            "example": 20,
+            "description": "Elementos por página"
+          },
+          "actividad": {
+            "$ref": "#/components/schemas/ActividadDto"
+          },
+          "unidades": {
+            "description": "Unidades actuales de todos los Agentes de la Actividad, sin aplicar los filtros",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnidadDto"
+            }
+          },
+          "totales": {
+            "description": "Por Unidad, los Agentes que cumplen frente a sus Presentes y su Catálogo",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TotalUnidadDto"
+            }
+          },
+          "agentes": {
+            "description": "Agentes de la página que pasan los filtros, por Unidad y apellidos",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EstadoAgenteDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "pagina",
+          "porPagina",
+          "actividad",
+          "unidades",
+          "totales",
+          "agentes"
+        ]
+      },
+      "ActividadEliminadaDto": {
+        "type": "object",
+        "properties": {
+          "sesiones": {
+            "type": "number",
+            "description": "Sesiones borradas, del Excel y manuales",
+            "example": 412
+          },
+          "convocatorias": {
+            "type": "number",
+            "description": "Convocatorias borradas, del Cuadrante y del Anexo",
+            "example": 80
+          },
+          "agentes": {
+            "type": "number",
+            "description": "Agentes borrados porque se han quedado sin Sesiones",
+            "example": 12
+          }
+        },
+        "required": [
+          "sesiones",
+          "convocatorias",
+          "agentes"
+        ]
+      },
+      "TotalDelAnioUnidadDto": {
+        "type": "object",
+        "properties": {
+          "unidad": {
+            "$ref": "#/components/schemas/UnidadDto"
+          },
+          "cumplenPrimera": {
+            "type": "number",
+            "description": "Agentes que cumplen la 1ª Actividad, sin contar los de baja"
+          },
+          "cumplenSegunda": {
+            "type": "number",
+            "description": "Agentes que cumplen la 2ª Actividad, sin contar los de baja"
+          },
+          "cumplenAmbas": {
+            "type": "number",
+            "description": "Agentes que cumplen la 1ª y la 2ª Actividad"
+          },
+          "presentes": {
+            "type": "number",
+            "nullable": true,
+            "description": "Agentes en activo, según el último Cuadrante"
+          },
+          "catalogo": {
+            "type": "number",
+            "nullable": true,
+            "description": "Puestos, según el último Cuadrante"
+          }
+        },
+        "required": [
+          "unidad",
+          "cumplenPrimera",
+          "cumplenSegunda",
+          "cumplenAmbas",
+          "presentes",
+          "catalogo"
+        ]
+      },
+      "SituacionEnActividad": {
+        "type": "string",
+        "enum": [
+          "CUMPLE",
+          "PENDIENTE",
+          "SIN_SESIONES",
+          "DE_BAJA"
+        ],
+        "description": "Cumple, Pendiente, sin Sesiones en la Actividad o de baja en ella (la Baja manda sobre lo demás)"
+      },
+      "EnActividadDto": {
+        "type": "object",
+        "properties": {
+          "situacion": {
+            "description": "Cumple, Pendiente, sin Sesiones en la Actividad o de baja en ella (la Baja manda sobre lo demás)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituacionEnActividad"
+              }
+            ]
+          },
+          "faltan": {
+            "type": "array",
+            "description": "Prácticas obligatorias que le faltan si es Pendiente; vacío en otro caso",
+            "items": {
+              "$ref": "#/components/schemas/PracticaObligatoria"
+            }
+          }
+        },
+        "required": [
+          "situacion",
+          "faltan"
+        ]
+      },
+      "AgenteDelAnioDto": {
+        "type": "object",
+        "properties": {
+          "tip": {
+            "type": "string",
+            "example": "Z58871S"
+          },
+          "apellidos": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "empleo": {
+            "type": "string",
+            "description": "Empleo tal como viene en el Excel"
+          },
+          "unidad": {
+            "description": "Unidad de su Sesión más reciente del año: la de la 2ª si tiene Sesiones en ella",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UnidadDto"
+              }
+            ]
+          },
+          "primera": {
+            "description": "Cómo quedó en la 1ª Actividad",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnActividadDto"
+              }
+            ]
+          },
+          "segunda": {
+            "description": "Cómo quedó en la 2ª Actividad",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnActividadDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "tip",
+          "apellidos",
+          "nombre",
+          "empleo",
+          "unidad",
+          "primera",
+          "segunda"
+        ]
+      },
+      "AnioDeActividadesDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 132,
+            "description": "Elementos de la lista filtrada, en todas las páginas"
+          },
+          "pagina": {
+            "type": "number",
+            "example": 1,
+            "description": "Página devuelta, desde 1"
+          },
+          "porPagina": {
+            "type": "number",
+            "example": 20,
+            "description": "Elementos por página"
+          },
+          "anio": {
+            "type": "number",
+            "example": 2026
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Total 2026"
+          },
+          "primera": {
+            "$ref": "#/components/schemas/ActividadDto"
+          },
+          "segunda": {
+            "$ref": "#/components/schemas/ActividadDto"
+          },
+          "unidades": {
+            "description": "Unidades de todos los Agentes del año, sin aplicar los filtros",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnidadDto"
+            }
+          },
+          "totales": {
+            "description": "Por Unidad, los que cumplen la 1ª, la 2ª y las dos frente a sus Presentes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TotalDelAnioUnidadDto"
+            }
+          },
+          "agentes": {
+            "description": "Agentes de la página que pasan los filtros, por Unidad y apellidos",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgenteDelAnioDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "pagina",
+          "porPagina",
+          "anio",
+          "nombre",
+          "primera",
+          "segunda",
+          "unidades",
+          "totales",
+          "agentes"
+        ]
+      },
+      "CampoEditableDeAgente": {
+        "type": "string",
+        "enum": [
+          "apellidos",
+          "nombre",
+          "empleo"
+        ]
+      },
+      "DatoEditadoDto": {
+        "type": "object",
+        "properties": {
+          "campo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CampoEditableDeAgente"
+              }
+            ]
+          },
+          "excel": {
+            "type": "string",
+            "example": "GARCIA PENA",
+            "description": "Valor que trae el Excel"
+          }
+        },
+        "required": [
+          "campo",
+          "excel"
+        ]
+      },
+      "OrigenDeSesion": {
+        "type": "string",
+        "enum": [
+          "EXCEL",
+          "MANUAL"
+        ],
+        "description": "EXCEL: sale del Excel. MANUAL: Sesión manual, ninguna importación la toca"
+      },
+      "SesionDeFichaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Identifica la Sesión al eliminarla o modificarla"
+          },
+          "fecha": {
+            "type": "string",
+            "example": "2026-11-30"
+          },
+          "practica": {
+            "type": "string",
+            "enum": [
+              "TIRO",
+              "PATIO",
+              "EXTENSIBLE"
+            ],
+            "example": "TIRO"
+          },
+          "unidad": {
+            "description": "Unidad en la que hizo la Sesión",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UnidadDto"
+              }
+            ]
+          },
+          "origen": {
+            "description": "EXCEL: sale del Excel. MANUAL: Sesión manual, ninguna importación la toca",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrigenDeSesion"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "fecha",
+          "practica",
+          "unidad",
+          "origen"
+        ]
+      },
+      "SesionesDeActividadDto": {
+        "type": "object",
+        "properties": {
+          "actividad": {
+            "$ref": "#/components/schemas/ActividadDto"
+          },
+          "sesiones": {
+            "description": "De la más antigua a la más reciente",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SesionDeFichaDto"
+            }
+          }
+        },
+        "required": [
+          "actividad",
+          "sesiones"
+        ]
+      },
+      "SesionEliminadaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Identifica la Sesión eliminada al recuperarla"
+          },
+          "fecha": {
+            "type": "string",
+            "example": "2026-11-30"
+          },
+          "practica": {
+            "type": "string",
+            "enum": [
+              "TIRO",
+              "PATIO",
+              "EXTENSIBLE"
+            ],
+            "example": "TIRO"
+          },
+          "unidad": {
+            "description": "Unidad de la Sesión que se eliminó",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UnidadDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "fecha",
+          "practica",
+          "unidad"
+        ]
+      },
+      "FichaAgenteDto": {
+        "type": "object",
+        "properties": {
+          "tip": {
+            "type": "string",
+            "example": "Z58871S"
+          },
+          "apellidos": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "empleo": {
+            "type": "string",
+            "description": "Empleo: el del Excel o, si está corregido a mano, el corregido"
+          },
+          "datosEditados": {
+            "description": "Apellidos, nombre o Empleo corregidos a mano («editado»), con su valor del Excel. Las importaciones no los cambian",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DatoEditadoDto"
+            }
+          },
+          "unidad": {
+            "nullable": true,
+            "description": "Unidad actual: la de su Sesión más reciente",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UnidadDto"
+              }
+            ]
+          },
+          "actividades": {
+            "description": "Sus Sesiones agrupadas por Actividad, de la más reciente a la más antigua",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SesionesDeActividadDto"
+            }
+          },
+          "sesionesEliminadas": {
+            "description": "Sus Sesiones eliminadas, por fecha. Se pueden recuperar",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SesionEliminadaDto"
+            }
+          },
+          "convocadoAExtensible": {
+            "example": [
+              "2027-01-15"
+            ],
+            "description": "Fechas en las que está convocado a Extensible según el último Excel, por fecha",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "tip",
+          "apellidos",
+          "nombre",
+          "empleo",
+          "datosEditados",
+          "unidad",
+          "actividades",
+          "sesionesEliminadas",
+          "convocadoAExtensible"
+        ]
+      },
+      "EditarDatosAgenteDto": {
+        "type": "object",
+        "properties": {
+          "apellidos": {
+            "type": "string",
+            "example": "GARCÍA PEÑA",
+            "description": "Se guarda recortado y en mayúsculas"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "ANA",
+            "description": "Se guarda recortado y en mayúsculas"
+          },
+          "empleo": {
+            "type": "string",
+            "example": "CABO 1º",
+            "description": "Se guarda recortado"
+          }
+        }
+      },
+      "ActividadElegibleDto": {
+        "type": "object",
+        "properties": {
+          "anio": {
+            "type": "number",
+            "example": 2026
+          },
+          "numero": {
+            "type": "number",
+            "enum": [
+              1,
+              2
+            ],
+            "example": 2
+          },
+          "nombre": {
+            "type": "string",
+            "example": "2ª Actividad 2026"
+          },
+          "enCurso": {
+            "type": "boolean",
+            "description": "Si es la Actividad en curso hoy (en julio y agosto no hay ninguna)"
+          }
+        },
+        "required": [
+          "anio",
+          "numero",
+          "nombre",
+          "enCurso"
+        ]
+      },
+      "OpcionesDeAltaDto": {
+        "type": "object",
+        "properties": {
+          "actividades": {
+            "description": "La en curso y las anteriores, de la más reciente a la más antigua; nunca una futura",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActividadElegibleDto"
+            }
+          },
+          "unidades": {
+            "description": "Todas las Unidades, aunque no se haya importado ningún Excel",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnidadDto"
+            }
+          }
+        },
+        "required": [
+          "actividades",
+          "unidades"
+        ]
+      },
+      "ActividadElegidaDto": {
+        "type": "object",
+        "properties": {
+          "anio": {
+            "type": "number",
+            "example": 2026
+          },
+          "numero": {
+            "type": "number",
+            "enum": [
+              1,
+              2
+            ],
+            "example": 2
+          }
+        },
+        "required": [
+          "anio",
+          "numero"
+        ]
+      },
+      "SesionDeAltaDto": {
+        "type": "object",
+        "properties": {
+          "practica": {
+            "example": "TIRO",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Practica"
+              }
+            ]
+          },
+          "fecha": {
+            "type": "string",
+            "example": "2026-10-01",
+            "description": "AAAA-MM-DD, dentro de la Actividad elegida"
+          }
+        },
+        "required": [
+          "practica",
+          "fecha"
+        ]
+      },
+      "AltaAgenteManualDto": {
+        "type": "object",
+        "properties": {
+          "actividad": {
+            "$ref": "#/components/schemas/ActividadElegidaDto"
+          },
+          "tip": {
+            "type": "string",
+            "example": "Z-58871-S",
+            "description": "Se admite con guiones o espacios; se guarda normalizado (letra + 5 dígitos + letra)"
+          },
+          "apellidos": {
+            "type": "string",
+            "example": "GARCÍA PEÑA",
+            "description": "Se guarda recortado y en mayúsculas"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "ANA",
+            "description": "Se guarda recortado y en mayúsculas"
+          },
+          "empleo": {
+            "type": "string",
+            "example": "GC",
+            "description": "Texto libre; vacío si no se indica"
+          },
+          "unidad": {
+            "type": "string",
+            "example": "NUS",
+            "description": "Código de la Unidad"
+          },
+          "sesiones": {
+            "description": "De 1 a 3 Prácticas, sin repetir ninguna, cada una con su fecha",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SesionDeAltaDto"
+            }
+          },
+          "esOtraPersona": {
+            "type": "boolean",
+            "description": "Confirma que es otra persona aunque haya un Agente con el mismo nombre"
+          }
+        },
+        "required": [
+          "actividad",
+          "tip",
+          "apellidos",
+          "nombre",
+          "unidad",
+          "sesiones"
+        ]
+      },
+      "CampoDeAlta": {
+        "type": "string",
+        "enum": [
+          "actividad",
+          "tip",
+          "sesiones",
+          "TIRO",
+          "PATIO",
+          "EXTENSIBLE"
+        ],
+        "description": "Campo al que se refiere el error; TIRO, PATIO o EXTENSIBLE es su fecha"
+      },
+      "ErrorDeAltaDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 400
+          },
+          "message": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "example": "La fecha 10/08/2026 no está en ninguna Actividad: en julio y agosto no hay Actividad"
+          },
+          "campo": {
+            "description": "Campo al que se refiere el error; TIRO, PATIO o EXTENSIBLE es su fecha",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CampoDeAlta"
+              }
+            ]
+          }
+        },
+        "required": [
+          "statusCode",
+          "message"
+        ]
+      },
+      "MotivoDeConflicto": {
+        "type": "string",
+        "enum": [
+          "AGENTE_EXISTE",
+          "AGENTE_BORRADO",
+          "TIP_ERRONEO",
+          "MISMO_NOMBRE"
+        ],
+        "description": "AGENTE_EXISTE: el TIP ya es de un Agente. AGENTE_BORRADO: el TIP es de un Agente borrado (se puede recuperar). TIP_ERRONEO: el TIP es el erróneo de una Equivalencia de TIP (`tipCorrecto` dice cuál es el bueno)"
+      },
+      "AgenteQueYaExisteDto": {
+        "type": "object",
+        "properties": {
+          "tip": {
+            "type": "string",
+            "example": "Z58871S"
+          },
+          "apellidos": {
+            "type": "string",
+            "example": "GARCÍA PEÑA"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "ANA"
+          }
+        },
+        "required": [
+          "tip",
+          "apellidos",
+          "nombre"
+        ]
+      },
+      "ConflictoDeAltaDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 409
+          },
+          "motivo": {
+            "description": "AGENTE_EXISTE: el TIP ya es de un Agente. AGENTE_BORRADO: el TIP es de un Agente borrado (se puede recuperar). TIP_ERRONEO: el TIP es el erróneo de una Equivalencia de TIP (`tipCorrecto` dice cuál es el bueno)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MotivoDeConflicto"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "example": "Ya existe: GARCÍA PEÑA, ANA"
+          },
+          "agente": {
+            "description": "El Agente que ya tiene ese TIP o que se llama igual; si es un TIP erróneo, el Agente del TIP correcto (sin apellidos ni nombre si no se encuentra)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AgenteQueYaExisteDto"
+              }
+            ]
+          },
+          "tipCorrecto": {
+            "type": "string",
+            "example": "E70003C",
+            "description": "Solo con TIP_ERRONEO: el TIP correcto de la Equivalencia"
+          }
+        },
+        "required": [
+          "statusCode",
+          "motivo",
+          "message",
+          "agente"
+        ]
+      },
+      "BajaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "tip": {
+            "type": "string",
+            "example": "Z58871S",
+            "description": "TIP normalizado del Agente"
+          },
+          "desde": {
+            "type": "string",
+            "example": "2026-10-01",
+            "description": "Primer día de la Baja"
+          },
+          "hasta": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-15",
+            "description": "Último día de la Baja, o `null` si no tiene fecha de fin"
+          }
+        },
+        "required": [
+          "id",
+          "tip",
+          "desde",
+          "hasta"
+        ]
+      },
+      "PeriodoDeBajaDto": {
+        "type": "object",
+        "properties": {
+          "desde": {
+            "type": "string",
+            "example": "2026-10-01",
+            "description": "AAAA-MM-DD"
+          },
+          "hasta": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-15",
+            "description": "AAAA-MM-DD, no anterior a desde. Sin ella (o `null`), la Baja no tiene fin"
+          }
+        },
+        "required": [
+          "desde"
+        ]
+      },
+      "AgenteBorradoDto": {
+        "type": "object",
+        "properties": {
+          "tip": {
+            "type": "string",
+            "example": "Z58871S"
+          },
+          "apellidos": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "empleo": {
+            "type": "string"
+          },
+          "sesiones": {
+            "type": "number",
+            "description": "Sesiones que tenía al borrarlo"
+          },
+          "borrado": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Cuándo se borró"
+          }
+        },
+        "required": [
+          "tip",
+          "apellidos",
+          "nombre",
+          "empleo",
+          "sesiones",
+          "borrado"
+        ]
+      },
+      "SesionManualDto": {
+        "type": "object",
+        "properties": {
+          "practica": {
+            "example": "PATIO",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Practica"
+              }
+            ]
+          },
+          "fecha": {
+            "type": "string",
+            "example": "2026-11-30",
+            "description": "AAAA-MM-DD, dentro de una Actividad"
+          },
+          "unidad": {
+            "type": "string",
+            "example": "NUS",
+            "description": "Código de la Unidad"
+          }
+        },
+        "required": [
+          "practica",
+          "fecha",
+          "unidad"
+        ]
+      },
+      "AgenteSinSesionesDto": {
+        "type": "object",
+        "properties": {
+          "tip": {
+            "type": "string",
+            "example": "Z58871S"
+          },
+          "apellidos": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "empleo": {
+            "type": "string",
+            "description": "Empleo tal como viene en el Excel"
+          },
+          "unidad": {
+            "description": "Unidad actual: la de su Sesión más reciente en las Actividades anteriores",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UnidadDto"
+              }
+            ]
+          },
+          "ultimaActividad": {
+            "description": "Última Actividad anterior con Sesiones",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActividadDto"
+              }
+            ]
+          },
+          "ultimaSesion": {
+            "type": "string",
+            "example": "2026-03-12",
+            "description": "Fecha de su Sesión más reciente"
+          }
+        },
+        "required": [
+          "tip",
+          "apellidos",
+          "nombre",
+          "empleo",
+          "unidad",
+          "ultimaActividad",
+          "ultimaSesion"
+        ]
+      },
+      "SinSesionesDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 132,
+            "description": "Elementos de la lista filtrada, en todas las páginas"
+          },
+          "pagina": {
+            "type": "number",
+            "example": 1,
+            "description": "Página devuelta, desde 1"
+          },
+          "porPagina": {
+            "type": "number",
+            "example": 20,
+            "description": "Elementos por página"
+          },
+          "actividad": {
+            "$ref": "#/components/schemas/ActividadDto"
+          },
+          "unidades": {
+            "description": "Unidades de todos los Agentes Sin Sesiones (los de baja incluidos), sin filtrar",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnidadDto"
+            }
+          },
+          "agentes": {
+            "description": "Sin Sesiones de la página, por Unidad y apellidos",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgenteSinSesionesDto"
+            }
+          },
+          "deBaja": {
+            "description": "Agentes sin Sesiones en la Actividad que tienen una Baja que la afecta: no son Sin Sesiones",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgenteSinSesionesDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "pagina",
+          "porPagina",
+          "actividad",
+          "unidades",
+          "agentes",
+          "deBaja"
+        ]
+      },
+      "EquivalenciaTipDto": {
+        "type": "object",
+        "properties": {
+          "tipErroneo": {
+            "type": "string",
+            "example": "F889742X"
+          },
+          "tipCorrecto": {
+            "type": "string",
+            "example": "F88742X"
+          },
+          "apellidos": {
+            "type": "string",
+            "nullable": true,
+            "description": "Del Agente del TIP correcto"
+          },
+          "nombre": {
+            "type": "string",
+            "nullable": true
+          },
+          "creada": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "tipErroneo",
+          "tipCorrecto",
+          "apellidos",
+          "nombre",
+          "creada"
+        ]
+      },
+      "DecisionRevisada": {
+        "type": "string",
+        "enum": [
+          "DISTINTOS",
+          "MISMO_AGENTE"
+        ]
+      },
+      "TipDudosoRevisadoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "tipo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TipoDeTipDudoso"
+              }
+            ]
+          },
+          "decision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DecisionRevisada"
+              }
+            ]
+          },
+          "tipA": {
+            "type": "string"
+          },
+          "nombreA": {
+            "type": "string"
+          },
+          "tipB": {
+            "type": "string"
+          },
+          "nombreB": {
+            "type": "string"
+          },
+          "creado": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "decision",
+          "tipA",
+          "nombreA",
+          "tipB",
+          "nombreB",
+          "creado"
+        ]
+      },
+      "CifraDto": {
+        "type": "object",
+        "properties": {
+          "excel": {
+            "type": "number",
+            "nullable": true,
+            "description": "Según el último Cuadrante"
+          },
+          "corregido": {
+            "type": "number",
+            "nullable": true,
+            "description": "Corregido a mano, si lo está"
+          },
+          "vale": {
+            "type": "number",
+            "nullable": true,
+            "description": "El corregido si existe y, si no, el del Excel"
+          },
+          "editado": {
+            "type": "boolean",
+            "description": "Si hay un valor corregido a mano"
+          }
+        },
+        "required": [
+          "excel",
+          "corregido",
+          "vale",
+          "editado"
+        ]
+      },
+      "UnidadConCifrasDto": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "example": "NUS"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "NUS"
+          },
+          "burocratica": {
+            "type": "boolean"
+          },
+          "codigoCuadrante": {
+            "type": "string",
+            "nullable": true,
+            "description": "CODIGO de la tabla de Unidades del Cuadrante"
+          },
+          "catalogo": {
+            "description": "Puestos",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CifraDto"
+              }
+            ]
+          },
+          "presentes": {
+            "description": "Agentes en activo",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CifraDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "codigo",
+          "nombre",
+          "burocratica",
+          "codigoCuadrante",
+          "catalogo",
+          "presentes"
+        ]
+      },
+      "CorregirUnidadDto": {
+        "type": "object",
+        "properties": {
+          "catalogo": {
+            "type": "number",
+            "minimum": 0,
+            "example": 94
+          },
+          "presentes": {
+            "type": "number",
+            "minimum": 0,
+            "example": 76
+          }
+        }
+      },
+      "CifraDeUnidad": {
+        "type": "string",
+        "enum": [
+          "catalogo",
+          "presentes"
+        ]
       }
     }
   }

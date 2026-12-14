@@ -1,108 +1,92 @@
-# Gestión de usuarios del patio de tiro
+# Gestión de las prácticas del patio de tiro
 
-Plantilla de referencia con la estructura de SoundPilot: una app de cliente, un backoffice y una
-API, con base de datos, login, cliente de API generado, tests, CI y las skills de agente listas.
-No tiene dominio propio: la única tabla es `User`.
+Control de qué Agentes han hecho las prácticas de tiro y patio de cada Actividad, a partir del
+Excel que llega cada mes. El vocabulario está en [CONTEXT.md](CONTEXT.md).
+
+La usa una sola persona en su propio equipo: no hace falta identificarse, la base de datos es un único archivo
+SQLite y todo corre en un solo proceso (el backend sirve también la web). Ver
+el ADR 0001 en [docs/adr/](docs/adr/).
+
+## Arrancar
+
+Requisito: [Node](https://nodejs.org) 20 o superior. Nada más.
+
+Doble clic en **`iniciar.bat`**. La primera vez instala las dependencias; después compila lo que
+haya cambiado, aplica las migraciones a la base de datos, arranca el servidor y abre el navegador
+en http://127.0.0.1:4000. Para pararla, cierra la ventana. Si ya estaba en marcha, solo abre el
+navegador.
+
+La página de inicio dice si el backend llega a la base de datos.
+
+## Datos
+
+La base de datos es el archivo `apps/backend/data/patio-tiro.db`. Se crea solo la primera vez.
+**Copia de seguridad**: cierra la app y copia ese archivo. No se sube nunca al repositorio.
 
 ## Stack
 
 - **Monorepo**: Turborepo + pnpm workspaces (`apps/*`, `packages/*`).
-- **Backend**: NestJS + Prisma + PostgreSQL, API REST bajo `/api/v1/*`, Swagger, JWT.
-- **Frontends**: React 19 + Vite + Tailwind v4 + React Router + React Query.
+- **Backend**: NestJS + Prisma + SQLite, API REST bajo `/api/v1/*`, Swagger en `/api/docs`.
+- **Web**: React 19 + Vite + Tailwind v4 + React Router + React Query.
 - **Cliente API tipado**: generado desde la especificación OpenAPI del backend (hey-api).
-- **Infra local**: Docker Compose (PostgreSQL + pgweb).
-- **Calidad**: ESLint, Prettier, Jest (backend), Vitest + Testing Library (webs), husky + lint-staged.
+- **Calidad**: ESLint, Prettier, Jest + supertest (backend), Vitest + Testing Library (web), husky + lint-staged.
 - **CI**: GitHub Actions en cada pull request y en cada push a `main`.
 
-## Arrancar
+## Desarrollo
 
-Requisitos: Node 20+, pnpm 10 y Docker abierto.
-
-```bash
-pnpm local
-```
-
-Eso instala, crea `apps/backend/.env.local`, levanta PostgreSQL, aplica las migraciones, crea el
-usuario Admin, genera el cliente de la API y arranca las tres apps. Los días siguientes:
+Requisitos: Node 20+ y pnpm 10.
 
 ```bash
-pnpm infra:up  # levanta PostgreSQL y pgweb (si no estaban ya)
-pnpm dev       # app, backoffice y backend
+pnpm local   # instala, crea .env.local, aplica migraciones, genera el cliente y arranca en modo desarrollo
+pnpm dev     # los días siguientes
 ```
 
-| Servicio   | URL                                                            |
-| ---------- | -------------------------------------------------------------- |
-| App        | http://localhost:3000                                          |
-| Backoffice | http://localhost:3001                                          |
-| Backend    | http://localhost:4000/api/v1/health                            |
-| Swagger    | http://localhost:4000/api/docs                                 |
-| pgweb      | http://localhost:8083                                          |
-| PostgreSQL | localhost:5435 (usuario y clave `postgres`, base `patio_tiro`) |
+| Servicio            | URL                                 |
+| ------------------- | ----------------------------------- |
+| Web (desarrollo)    | http://localhost:3000               |
+| Backend             | http://127.0.0.1:4000/api/v1/health |
+| Swagger             | http://127.0.0.1:4000/api/docs      |
+| Web compilada (bat) | http://127.0.0.1:4000               |
 
-**Usuario Admin local**: `admin@example.com` / `admin1234` (se cambian en `apps/backend/.env.local`).
-
-PostgreSQL y pgweb usan 5435 y 8083 para no chocar con otro proyecto en 5433/8081. Se cambian con
-`DB_PORT` y `PGWEB_PORT`; `DATABASE_URL` en `apps/backend/.env.local` debe usar el mismo puerto.
-
-## Qué trae
-
-**Backend** (`apps/backend`)
-
-- `POST /auth/register`, `POST /auth/login` → token JWT. Máximo 5 intentos cada 15 minutos por IP.
-- `GET /me` → el usuario de la sesión.
-- `GET/PATCH/DELETE /users/...` → gestión de usuarios, solo Admin.
-- `GET /health` → estado del backend y de la base de datos.
-- Acceso denegado por defecto: una ruta sin `@Public()`, `@Authenticated()` o `@Admin()` responde 403.
-- Variables de entorno validadas con Zod al arrancar.
-
-**App** (`apps/web-app`): inicio con el estado del backend, entrar, crear cuenta y salir. Se usa sin cuenta.
-
-**Backoffice** (`apps/web-admin`): login, acceso solo para Admin y lista de usuarios con cambio de rol y borrado.
-
-**Paquetes**
-
-- `@patio-tiro/api-types` — funciones y hooks de React Query generados desde el backend.
-- `@patio-tiro/ui` — `Button`, `Input`, `Label`, `Card` y los tokens de la marca en `globals.css`.
-- `@patio-tiro/eslint-config`, `@patio-tiro/typescript-config` — configuración compartida.
+En desarrollo, Vite pasa las llamadas a `/api` al backend del puerto 4000.
 
 ## Comandos
 
-| Comando            | Qué hace                                                              |
-| ------------------ | --------------------------------------------------------------------- |
-| `pnpm local`       | Todo desde cero: install, entorno, base de datos, seed, cliente, apps |
-| `pnpm dev`         | Arranca las tres apps en paralelo                                     |
-| `pnpm build`       | Compila todo (genera antes el cliente de la API)                      |
-| `pnpm lint`        | ESLint en todos los paquetes                                          |
-| `pnpm test`        | Tests de backend y webs                                               |
-| `pnpm format`      | Prettier en todo el repo                                              |
-| `pnpm generate`    | Regenera `openapi.json` y el cliente de la API                        |
-| `pnpm infra:up`    | Levanta PostgreSQL y pgweb y espera a que estén listos                |
-| `pnpm infra:down`  | Para los contenedores (los datos se conservan en el volumen)          |
-| `pnpm env:init`    | Crea `apps/backend/.env.local` desde `.env.example` si no existe      |
-| `pnpm db:migrate`  | `prisma migrate dev`: crea y aplica migraciones                       |
-| `pnpm db:deploy`   | `prisma migrate deploy`: aplica migraciones (CI y producción)         |
-| `pnpm db:seed`     | Crea o actualiza el usuario Admin                                     |
-| `pnpm db:generate` | Regenera el cliente de Prisma                                         |
-| `pnpm db:studio`   | Abre Prisma Studio                                                    |
+| Comando            | Qué hace                                                               |
+| ------------------ | ---------------------------------------------------------------------- |
+| `pnpm local`       | Todo desde cero en modo desarrollo                                     |
+| `pnpm dev`         | Arranca web y backend en paralelo, con recarga                         |
+| `pnpm build`       | Compila todo (genera antes el cliente de la API)                       |
+| `pnpm lint`        | ESLint en todos los paquetes                                           |
+| `pnpm test`        | Tests de backend (unitarios y HTTP contra SQLite temporal) y de la web |
+| `pnpm format`      | Prettier en todo el repo                                               |
+| `pnpm generate`    | Regenera `openapi.json` y el cliente de la API                         |
+| `pnpm env:init`    | Crea `apps/backend/.env.local` desde `.env.example` si no existe       |
+| `pnpm db:migrate`  | `prisma migrate dev`: crea y aplica migraciones                        |
+| `pnpm db:deploy`   | `prisma migrate deploy`: aplica migraciones (iniciar.bat y CI)         |
+| `pnpm db:generate` | Regenera el cliente de Prisma                                          |
+| `pnpm db:studio`   | Abre Prisma Studio                                                     |
 
 ## Cómo se añade una funcionalidad
 
 1. **Tabla**: modelo en `apps/backend/prisma/schema.prisma` → `pnpm db:migrate`.
 2. **API**: carpeta `apps/backend/src/<dominio>/` con module, controller, service y DTOs (copia la
-   forma de `users/`). Cada ruta declara su acceso y sus `@Api…Response`. Registra el módulo en
+   forma de `health/`). Cada ruta declara `@Public()` y sus `@Api…Response`. Registra el módulo en
    `src/public-api.module.ts`.
 3. **Cliente**: `pnpm generate`. Aparecen `<dominio><Método>Options` y `…Mutation` en `@patio-tiro/api-types`.
-4. **Pantalla**: `features/<dominio>/` en la app que toque, con sus hooks usando esos `Options`.
-5. **Tests**: unitarios en `apps/backend/test/unit/<dominio>/` y de pantalla en `src/test/` de cada web.
+4. **Pantalla**: `features/<dominio>/` en `apps/web-app`, con sus hooks usando esos `Options`.
+5. **Tests**: unitarios en `apps/backend/test/unit/<dominio>/`, HTTP en
+   `apps/backend/test/integration/<dominio>/` y de pantalla en `apps/web-app/src/test/`. Solo datos
+   inventados.
 
-Si `prisma generate` falla en Windows con `EPERM`, un `pnpm dev` tiene abierto el motor de Prisma:
-páralo, regenera y vuelve a arrancar.
+Si `prisma generate` falla en Windows con `EPERM`, un servidor en marcha tiene abierto el motor de
+Prisma: páralo, regenera y vuelve a arrancar.
 
 ## Calidad
 
 - **Pre-commit** (husky): Prettier sobre lo que subes, después `pnpm lint` y `pnpm test`.
-- **CI** (`.github/workflows/ci.yml`): instala, aplica migraciones a un PostgreSQL limpio, build,
-  lint y tests.
+- **CI** (`.github/workflows/ci.yml`): instala, aplica las migraciones a una base SQLite vacía,
+  build, lint y tests.
 - **Guardarraíles de Claude Code** (`.claude/hooks/block-dangerous-git.mjs`): bloquean `git push`
   a `main`, `push --force`, `reset --hard`, `clean -f`, `branch -D`, `checkout .` y `restore .`.
   El push de una rama y `--force-with-lease` (que usan `/to-pr` y `/ship-issues`) sí pasan.
@@ -122,9 +106,8 @@ páralo, regenera y vuelve a arrancar.
 ├── .github/workflows/       ci.yml
 ├── .husky/                  Hook de pre-commit
 ├── apps/
-│   ├── backend/             API NestJS (puerto 4000)
-│   ├── web-app/             App de cliente, mobile-first (puerto 3000)
-│   └── web-admin/           Backoffice para Admin (puerto 3001)
+│   ├── backend/             API NestJS + SQLite (puerto 4000); sirve también la web
+│   └── web-app/             La web (React + Vite)
 ├── packages/
 │   ├── api-types/           Cliente API generado (src/ no se edita a mano)
 │   ├── ui/                  Componentes compartidos + tokens de la marca
@@ -139,7 +122,7 @@ páralo, regenera y vuelve a arrancar.
 │   └── specs/               Especificaciones de features antes de implementarlas
 ├── CLAUDE.md                Instrucciones para el agente
 ├── CONTEXT.md               Glosario del dominio
-├── docker-compose.yml       PostgreSQL + pgweb
+├── iniciar.bat              Arranque con doble clic
 └── skills-lock.json         Origen y hash de cada skill instalada
 ```
 
@@ -153,15 +136,3 @@ Cada app y paquete tiene su `README.md` con el detalle de sus carpetas.
 4. `/implement` o `/ship-issues <padre>` → implementación (con `/tdd` si aplica).
 5. `/code-review` → revisión; `/to-pr` → pull request a `main`.
 6. `/domain-modeling` mantiene `CONTEXT.md` y `docs/adr/` al día.
-
-## Cómo empezar un proyecto nuevo desde aquí
-
-1. En GitHub, **Use this template** → crea tu repo y clónalo (o copia la carpeta).
-2. Busca y reemplaza el scope `@patio-tiro/` por el tuyo (p. ej. `@miproyecto/`).
-3. Cambia el nombre de la base de datos (`app`) y del proyecto Docker (`plantilla`) en
-   `docker-compose.yml`, `.env.example` y `ci.yml`.
-4. Si otro proyecto usa ya 5435 u 8083, cambia los puertos en esos mismos ficheros.
-5. Cambia los títulos en `apps/*/index.html` y en `apps/backend/src/swagger.ts`.
-6. Rellena `CLAUDE.md`, `CONTEXT.md` y `docs/agents/issue-tracker.md` con tu repo.
-7. Sustituye los colores de `packages/ui/src/globals.css` por los de tu marca.
-8. `pnpm local`.

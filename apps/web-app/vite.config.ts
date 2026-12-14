@@ -5,7 +5,8 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [tailwindcss(), react()],
-  server: { host: true },
+  // En desarrollo la web va en el 3000 y la API en el 4000: Vite le pasa las llamadas a /api.
+  server: { proxy: { "/api": "http://127.0.0.1:4000" } },
   test: {
     environment: "jsdom",
     globals: true,

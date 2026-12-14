@@ -14,25 +14,9 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
-    # Una base de datos real para comprobar que las migraciones se aplican de cero.
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: patio_tiro
-        ports:
-          - 5435:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-
+    # SQLite: la base de datos es un archivo; los tests HTTP crean la suya, temporal.
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5435/patio_tiro?schema=public
-      JWT_SECRET: ci-only-secret-0000000000000000000000000000
+      DATABASE_URL: file:../data/ci.db
       NODE_ENV: test
 
     steps:
@@ -48,7 +32,7 @@ jobs:
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
 
-      - name: Aplicar migraciones
+      - name: Aplicar migraciones a una base vacía
         run: pnpm db:deploy
 
       - name: Build

@@ -1,62 +1,81 @@
 # CLAUDE.md
 
-Instrucciones para Claude Code en este repositorio. Rellena los huecos marcados con `<…>`.
+Instrucciones para Claude Code en este repositorio.
 
-Gestión de los usuarios de un patio de tiro. El dominio está por definir:
-se especifica con `/grilling` y `/to-spec` antes de implementarlo.
+Control de qué Agentes han hecho las Prácticas obligatorias de cada Actividad, a partir del
+Excel mensual. El vocabulario está en `CONTEXT.md`: úsalo tal cual en código, issues y tests.
+
+La app la usa una sola persona en su equipo (ADR 0001): SQLite en un único archivo, un solo proceso
+(el backend sirve también la web compilada) y sin identificarse.
 
 ## Requisitos locales
 
-- Docker en marcha.
-- `apps/backend/.env.local` para desarrollo (`pnpm env:init` lo crea desde `.env.example`). Las variables de producción viven en el panel del proveedor de hosting; nunca se sube un `.env`.
-- PostgreSQL escucha en `5432` dentro de Docker y `5435` en el host (pgweb en `8083`).
-- Arranque completo desde cero: `pnpm local`. Ver [README.md](README.md).
+- Node 20+ y pnpm 10.
+- `apps/backend/.env.local` (`pnpm env:init` lo crea desde `.env.example`). Nunca se sube un `.env`.
+- La base de datos es el archivo `apps/backend/data/patio-tiro.db` (ignorado por git). Copia de seguridad = copiar el archivo.
+- Arranque para la persona que la usa: doble clic en `iniciar.bat` (compila si hace falta, aplica migraciones, arranca y abre http://127.0.0.1:4000). Ver [README.md](README.md).
 
 ## Comandos
 
 ```bash
-pnpm local            # install + entorno + infra + migraciones + seed + cliente + apps
-pnpm infra:up         # PostgreSQL + pgweb
-pnpm dev              # las tres apps en paralelo (3000 app, 3001 backoffice, 4000 API)
+pnpm local            # install + entorno + migraciones + cliente + apps en modo desarrollo
+pnpm dev              # web (3000, con proxy de /api) y API (4000) en paralelo
 pnpm build | lint | test
 pnpm generate         # regenera openapi.json y el cliente tipado
 pnpm db:migrate       # prisma migrate dev
-pnpm db:seed          # crea o actualiza el Admin (idempotente)
+pnpm db:deploy        # prisma migrate deploy (lo usa iniciar.bat)
 pnpm --filter @patio-tiro/backend test      # solo tests del backend
-pnpm --filter @patio-tiro/web-app test      # solo tests de la app
+pnpm --filter @patio-tiro/web-app test      # solo tests de la web
 ```
 
 ## Arquitectura
 
 ```
-apps/web-app        → app de cliente (React + Vite, mobile-first, se usa sin cuenta)
-apps/web-admin      → backoffice (React + Vite, login, solo Admin)
-apps/backend        → API REST NestJS (Prisma + PostgreSQL, puerto 4000, /api/v1/*)
+iniciar.bat         → arranque con doble clic (Windows)
+apps/web-app        → la web (React + Vite); compilada, la sirve el backend
+apps/backend        → API REST NestJS (Prisma + SQLite, puerto 4000, /api/v1/*) que sirve también la web
 packages/api-types  → cliente generado desde OpenAPI — nunca editar src/ a mano
 packages/ui         → componentes React compartidos + tokens de la marca (globals.css)
 packages/typescript-config, packages/eslint-config → configuración compartida
 ```
 
-La única entidad es `User` (roles `User` y `Admin`).
+Entidades (Prisma): `Agente`, `Unidad`, `Sesion` e `Importacion`. La Actividad no es una tabla: sale de la fecha
+(`src/actividades/calendario.ts`) y cada Sesión guarda su año y número.
+Si un Agente está de baja en una Actividad lo decide una sola función pura, `src/bajas/baja.ts` (la Baja
+se solapa con la Actividad): todo lo que lo necesite la usa.
+
+El Excel pasa por tres piezas del backend:
+
+- `src/libro/lector-libro.ts`: lo único que conoce SheetJS (`xlsx`). Devuelve pestañas con sus celdas.
+- `src/libro/interpretacion/`: módulo puro que convierte las pestañas en Sesiones (cabeceras, fechas,
+  OBSERVACIONES, TIP, alias de Unidad). Las reglas nuevas del Excel se añaden aquí, con tests unitarios.
+- `src/importaciones/`: subir (interpreta y deja una importación pendiente en memoria) y confirmar
+  (sustituye las Sesiones de origen EXCEL en una transacción). Las correcciones a mano se aplican en
+  `src/importaciones/correcciones.ts`, que fija el orden: Equivalencias → Agentes borrados → Sesiones
+  eliminadas → unión con las Sesiones manuales.
+
+El Excel completo (`src/excel-completo/`) hace el camino inverso: `libro-completo.ts` (puro) arma las
+pestañas con la estructura del mensual y `src/libro/escritor-libro.ts` las escribe con SheetJS. Tiene
+que poder volver a importarse sin avisos: un cambio en la interpretación pide revisar también este módulo.
 
 ## Convenciones del backend
 
-- Un módulo por dominio: controller + service + DTOs. `health/` es el ejemplo mínimo; `users/` el CRUD completo.
+- Un módulo por dominio: controller + service + DTOs. `health/` es el ejemplo mínimo.
 - `PrismaService` es global: se inyecta, no se importa `PrismaModule` en cada módulo.
-- Acceso denegado por defecto: cada ruta declara `@Public()`, `@Authenticated()` o `@Admin()` (`src/auth/decorators/access.decorator.ts`). Sin declaración responde 403. La decisión vive en `src/auth/access.ts` y tiene tests.
-- El usuario de la sesión se obtiene con `@CurrentUser()`.
-- Límites de peticiones en `src/throttling/throttle-policies.ts`, fijados por un test: registro e inicio de sesión, 5 intentos cada 15 minutos por IP.
+- Acceso denegado por defecto: cada ruta declara `@Public()` (`src/access/access.decorator.ts`). Sin declaración responde 403. La decisión vive en `src/access/access.ts` y tiene tests. No hay cuentas ni identificación.
 - Variables de entorno nuevas → esquema Zod en `src/env.validation.ts` (usa `.passthrough()`), y en `.env.example`.
-- DTOs con `class-validator`; `ValidationPipe` global con `whitelist` y `transform`.
+- DTOs con `class-validator`; `ValidationPipe` global con `whitelist` y `transform` (`src/app-setup.ts`, compartido por `main.ts` y los tests).
 - Swagger en todos los controllers, con respuestas tipadas (`@ApiOkResponse({ type })`…): de ahí sale el cliente.
 - Los módulos nuevos se registran una vez, en `src/public-api.module.ts`. La documentación y `generate-spec.ts` salen de ahí.
-- Nunca se devuelve `passwordHash`: las respuestas pasan por un DTO (`UserDto.from`).
+- Tests HTTP en `test/integration/<modulo>/` con supertest y `createTestApp()`. Corren contra una base SQLite temporal que se crea vacía (con las migraciones) en cada ejecución y se borra al terminar; nunca tocan el archivo de datos real.
+- Nunca se usan datos reales en tests ni en el repositorio: solo datos inventados. Los libros de Excel de
+  los tests se construyen en memoria con `construirLibro()` (`test/integration/support/libro.ts`).
 
 ## Convenciones de las webs
 
 - Cada funcionalidad en `src/features/<feature>/` con `components/`, `hooks/`, `utils/` e `index.ts` como API pública.
 - Las llamadas a la API usan los `…Options` / `…Mutation` generados con React Query. Nada de `fetch` a mano.
-- El cliente se configura una vez (`services/api/client.ts` en la app, `lib/api-client.ts` en el backoffice).
+- El cliente se configura una vez (`services/api/client.ts`). La API está en el mismo origen que la web.
 - Los tests pintan la ruta entera con `renderRoute` y simulan el backend con `stubApi` (`src/test/render-route.tsx`).
 
 ## Convenciones generales

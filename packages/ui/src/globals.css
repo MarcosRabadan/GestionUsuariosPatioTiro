@@ -11,24 +11,38 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --color-background: #ffffff;
-  --color-surface: #f6f6f7;
-  --color-foreground: #18181b;
-  --color-muted: #71717a;
-  --color-border: #e4e4e7;
+  /* Verde oscuro (principal) y ocre (acento), con fondos cálidos. */
+  --color-background: #fbfaf6;
+  --color-surface: #f1efe6;
+  --color-foreground: #1c2a22;
+  --color-muted: #66705f;
+  --color-border: #ddd8c8;
 
-  --color-primary: #18181b;
+  --color-primary: #0b4a2b;
+  --color-primary-dark: #06331d;
   --color-primary-foreground: #ffffff;
 
-  --color-danger: #dc2626;
-  --color-success: #16a34a;
+  --color-accent: #c8952c;
+  --color-accent-foreground: #1c2a22;
 
-  --radius-control: 0.5rem;
-  --radius-card: 0.75rem;
+  --color-danger: #b42318;
+  --color-success: #1d7a3e;
+
+  --radius-control: 0.25rem;
+  --radius-card: 0.25rem;
 }
 
 @layer base {
   body {
     @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  /* Estilo institucional: títulos en verde, en negrita, con subrayado ocre en los de sección. */
+  h1 {
+    @apply text-2xl font-bold text-primary;
+  }
+
+  h2 {
+    @apply border-b-2 border-accent pb-1 text-lg font-bold uppercase tracking-wide text-primary;
   }
 }

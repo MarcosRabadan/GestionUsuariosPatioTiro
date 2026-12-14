@@ -1,6 +1,6 @@
 import { Controller, Get } from "@nestjs/common";
 import { ApiOkResponse, ApiTags } from "@nestjs/swagger";
-import { Public } from "../auth/decorators/access.decorator";
+import { Public } from "../access/access.decorator";
 import { PrismaService } from "../prisma/prisma.service";
 import { HealthResponseDto } from "./dto/health-response.dto";
 

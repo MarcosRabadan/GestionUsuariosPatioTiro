@@ -5,15 +5,37 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { vi } from "vitest";
 import { routes } from "../routes/routes";
 
-/** Respuestas falsas del backend, por ruta (sin el prefijo /api/v1). */
+/** Ruta sin el prefijo /api/v1 y con los parámetros ordenados: `/a?x=1&y=2`. */
+function claveDeRuta(path: string, search: URLSearchParams): string {
+  const params = new URLSearchParams([...search.entries()].sort(([a], [b]) => a.localeCompare(b)));
+  const query = params.toString();
+  return path.replace(/^\/api\/v1/, "") + (query ? `?${query}` : "");
+}
+
+/**
+ * Respuestas falsas del backend, por ruta (sin el prefijo /api/v1). Una clave con parámetros
+ * (`/ruta?a=1`) solo responde a esos parámetros; una sin ellos, a cualquiera.
+ */
 export function stubApi(responses: Record<string, { status?: number; body: unknown }>): void {
+  const porClave = new Map(
+    Object.entries(responses).map(([clave, respuesta]) => {
+      const url = new URL(clave, "http://stub");
+      return [claveDeRuta(url.pathname, url.searchParams), respuesta] as const;
+    }),
+  );
   // El cliente generado guarda su propio fetch: se le inyecta el doble directamente.
   const fakeFetch = vi.fn(async (input: Request | string | URL) => {
     const url = input instanceof Request ? input.url : input.toString();
-    const path = new URL(url).pathname.replace(/^\/api\/v1/, "");
-    const response = responses[path] ?? { status: 404, body: { message: "Not found" } };
-    return new Response(JSON.stringify(response.body), {
-      status: response.status ?? 200,
+    const { pathname, searchParams } = new URL(url);
+    const response = porClave.get(claveDeRuta(pathname, searchParams)) ??
+      porClave.get(claveDeRuta(pathname, new URLSearchParams())) ?? {
+        status: 404,
+        body: { message: "Not found" },
+      };
+    const status = response.status ?? 200;
+    // Una respuesta 204 no puede llevar cuerpo.
+    return new Response(status === 204 ? null : JSON.stringify(response.body), {
+      status,
       headers: { "Content-Type": "application/json" },
     });
   });
